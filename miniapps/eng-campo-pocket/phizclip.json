@@ -1,0 +1,44 @@
+{
+  "manifestVersion": "1.0",
+  "appId": "phizclip-eng-campo-pocket",
+  "name": "Engenharia & Campo Pocket",
+  "shortName": "EngCampo",
+  "version": "1.0.0",
+  "category": "utilities_engineering",
+  "locale": "pt-BR",
+  "description": "10 calculadoras técnicas determinísticas 100% offline para eletricistas, HVAC, agro, logística, CNC, UTI, obra civil, RF, solar off-grid e marítimo com exportação de Memória de Cálculo para grupos.",
+  "entry": "index.html",
+  "offlineCapable": true,
+  "theme": {
+    "backgroundColor": "#0B1120",
+    "navigationBarBackgroundColor": "#0F172A",
+    "navigationBarTextStyle": "white",
+    "accentColor": "#F59E0B"
+  },
+  "pzApiPermissions": [
+    "pz.env",
+    "pz.getSystemInfo",
+    "pz.canIUse",
+    "pz.onAppShow",
+    "pz.onAppHide",
+    "pz.shareAppMessage",
+    "pz.requestPayment"
+  ],
+  "phizPay": {
+    "currency": "BRL",
+    "pixInstantSettlement": true,
+    "skus": [
+      {
+        "skuId": "eng_campo_pro_monthly_brl",
+        "title": "Engenharia & Campo Pro (Mensal)",
+        "description": "Zero anúncios + Exportação de Laudo Técnico em PDF sem marca d'água + Presets ilimitados.",
+        "amountCents": 1990,
+        "billingCycle": "monthly"
+      }
+    ]
+  },
+  "viralSharing": {
+    "shareCardTitle": "Memória de Cálculo Técnica — Engenharia & Campo Pocket",
+    "deepLinkPattern": "phizchat://phizclip/phizclip-eng-campo-pocket?calc={calcId}&ref={userId}"
+  }
+}

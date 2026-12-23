@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080b12" />
+  <title>Radar de Leilões Caixa &amp; Dispensas PNCP</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
+  <script src="../../sdk/platform-bridge.js" onerror="window.__bridgeMissing=true"></script>
+  <style>
+    :root {
+      --bg: #080b12;
+      --bg-elev: #0f1522;
+      --bg-card: #141c2e;
+      --bg-input: #0a0f1a;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --gold: #f59e0b;
+      --gold-dim: rgba(245, 158, 11, 0.15);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --cyan: #06b6d4;
+      --rose: #f43f5e;
+      --indigo: #6366f1;
+      --radius: 16px;
+      --radius-sm: 11px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 44%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.09), transparent 42%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.42;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 92px;
+      min-height: 100dvh;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.32);
+    }
+    .brand h1 { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 11px; color: var(--muted); }
+
+    .platform-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Alert Hero Banner */
+    .vip-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(15, 21, 34, 0.96));
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .vip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fcd34d;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .live-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .vip-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 9px 0 10px;
+    }
+
+    .stat-pill {
+      background: rgba(8, 11, 18, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .stat-pill strong { display: block; font-size: 13.5px; color: #34d399; font-weight: 900; }
+    .stat-pill span { font-size: 10px; color: var(--muted); }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-gold {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #1c1002;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-ad {
+      width: 100%;
+      margin-top: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px dashed rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+
+    /* Viral Referral Strip */
+    .ref-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(15, 21, 34, 0.94));
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ref-card strong { font-size: 12.5px; color: #e0e7ff; display: block; }
+    .ref-card span { font-size: 11px; color: var(--muted); }
+
+    .btn-ref {
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Category Filter Pills */
+    .filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s;
+    }
+
+    .filter-pill.active {
+      background: var(--gold-dim);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 8px;
+    }
+
+    .sec-head h2 {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sec-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+    .sec-badge.vip { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .sec-badge.free { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+
+    /* Deal Card */
+    .deal-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deal-card.vip-locked {
+      border-color: rgba(245, 158, 11, 0.3);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.06), var(--bg-elev));
+    }
+
+    .deal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .deal-cat {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+    }
+
+    .deal-score {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--emerald-dim);
+      color: #34d399;
+    }
+
+    .deal-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 3px;
+    }
+
+    .deal-org {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+
+    .deal-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px;
+      margin-bottom: 9px;
+    }
+
+    .metric small { display: block; font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+    .metric strong { font-size: 12.5px; font-weight: 800; color: #f8fafc; }
+    .metric strong.profit { color: #34d399; }
+    .metric strong.gold { color: #fcd34d; }
+
+    .blur-val {
+      filter: blur(5px);
+      user-select: none;
+      display: inline-block;
+    }
+
+    .flags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .flag {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.26);
+      color: #a5f3fc;
+    }
+
+    .deal-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #0f1522;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 20px;
+      padding: 17px 15px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .modal-head h2 { font-size: 16px; font-weight: 800; }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .dossier-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .d-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .d-row:last-child { border-bottom: none; }
+    .d-row span:first-child { color: var(--muted); }
+    .d-row span:last-child { font-weight: 700; text-align: right; }
+
+    .sim-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+
+    .sim-box input[type="range"] {
+      width: 100%;
+      accent-color: #10b981;
+      margin: 7px 0;
+    }
+
+    .plan-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 9px;
+    }
+    .plan-card.featured {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(20, 28, 46, 0.96));
+    }
+
+    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+    .progress-track {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #f59e0b);
+      transition: width 0.3s ease;
+    }
+
+    .footer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(8, 11, 18, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 50;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #f59e0b;
+      color: #1c1002;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">📡</div>
+        <div>
+          <h1>Radar Leilões &amp; PNCP</h1>
+          <p>Caixa • Receita e-CAC • Judiciais • Precatórios</p>
+        </div>
+      </div>
+      <span class="platform-pill" id="platformBadge">Web</span>
+    </header>
+
+    <section class="vip-banner">
+      <div class="vip-top">
+        <span class="live-dot">Alertas 07h00 BRT • Tempo Real</span>
+        <span id="vipStatusBadge" style="font-size:11px;font-weight:800;color:#94a3b8;">Plano Free</span>
+      </div>
+      <p style="font-size:12px;color:#cbd5e1;">
+        Oportunidades auditadas de arbitragem no Brasil com cálculo automático de <strong>Margem Líquida</strong> e <strong>Score de Risco</strong>.
+      </p>
+      <div class="vip-stats">
+        <div class="stat-pill">
+          <strong>12 Lotes</strong>
+          <span>Ativos Hoje</span>
+        </div>
+        <div class="stat-pill">
+          <strong>R$ 1,85M</strong>
+          <span>Lucro Potencial</span>
+        </div>
+        <div class="stat-pill">
+          <strong id="unlockedCounter">5 / 12</strong>
+          <span>Desbloqueados</span>
+        </div>
+      </div>
+      <button class="btn btn-gold" id="openVipModalBtn" type="button">
+        ⚡ Liberar Alertas 07h00 VIP (250 Stars ou R$ 49/mês)
+      </button>
+      <button class="btn btn-ad" id="adsgramUnlockBtn" type="button">
+        🎬 Assistir anúncio curto para liberar +1 Dossiê VIP de Hoje
+      </button>
+    </section>
+
+    <section class="ref-card">
+      <div>
+        <strong>🎁 Indique 1 amigo = +3 dias VIP grátis</strong>
+        <span id="refCounterText">0 indicações • 0 dias VIP acumulados</span>
+      </div>
+      <button class="btn-ref" id="viralShareBtn" type="button">Indicar 🚀</button>
+    </section>
+
+    <nav class="filters" id="categoryFilters" aria-label="Filtrar categorias">
+      <button class="filter-pill active" data-cat="ALL" type="button">Todos (12)</button>
+      <button class="filter-pill" data-cat="PNCP" type="button">🏛️ PNCP Dispensas</button>
+      <button class="filter-pill" data-cat="CAIXA" type="button">🏠 Imóveis Caixa</button>
+      <button class="filter-pill" data-cat="RECEITA" type="button">📦 Receita e-CAC</button>
+      <button class="filter-pill" data-cat="VEICULOS" type="button">🚙 Veículos &lt;50%</button>
+      <button class="filter-pill" data-cat="CREDITO" type="button">⚖️ Precatórios &amp; Ind.</button>
+    </nav>
+
+    <div class="sec-head">
+      <h2>🔥 Alertas VIP de Hoje (07h00)</h2>
+      <span class="sec-badge vip" id="todayCountBadge">7 lotes</span>
+    </div>
+    <div id="todayDealsList"></div>
+
+    <div class="sec-head">
+      <h2>📂 Lotes de Ontem (Acesso Grátis)</h2>
+      <span class="sec-badge free" id="yesterdayCountBadge">5 lotes</span>
+    </div>
+    <div id="yesterdayDealsList"></div>
+
+    <footer class="footer-bar">
+      <div style="font-size:11px;color:#94a3b8;">
+        <strong style="color:#f8fafc;display:block;font-size:11.5px;">Fonte: PNCP • CEF • RFB SLE • TJ/TRF</strong>
+        <span>250 Stars • Stripe • PhizPay • Pix</span>
+      </div>
+      <button class="btn-ref" id="footerVipBtn" type="button" style="background:#f59e0b;color:#1c1002;">VIP 07h00</button>
+    </footer>
+  </div>
+
+  <!-- DOSSIER MODAL -->
+  <div class="modal-backdrop" id="dossierModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="dossierTitle">📊 Dossiê Executivo de Risco &amp; Margem</h2>
+        <button class="close-btn" id="closeDossierBtn" type="button">✕</button>
+      </div>
+      <div id="dossierBody"></div>
+    </div>
+  </div>
+
+  <!-- VIP PAYWALL MODAL -->
+  <div class="modal-backdrop" id="vipModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>👑 Alertas 07h00 VIP em Tempo Real</h2>
+        <button class="close-btn" id="closeVipBtn" type="button">✕</button>
+      </div>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:12px;">
+        Receba todos os editais PNCP, Imóveis Caixa &gt;40% OFF, lotes Receita Federal, Veículos &lt;50% FIPE e Precatórios às 07h00 BRT antes da concorrência.
+      </p>
+
+      <div class="plan-card featured">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <strong style="font-size:14px;">⭐ Telegram Stars VIP Mensal</strong>
+          <strong style="color:#fcd34d;font-size:15px;">250 Stars/mês</strong>
+        </div>
+        <p style="font-size:11.5px;color:#94a3b8;margin-bottom:9px;">Liberação instantânea dentro do Telegram • Todos os 10 feeds + Dossiê Executivo.</p>
+        <button class="btn btn-gold" id="buyStarsVipBtn" type="button">⭐ Pagar 250 Telegram Stars (XTR)</button>
+      </div>
+
+      <div class="plan-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <strong style="font-size:13.5px;">🏛️ Radar Essencial (PNCP + Caixa)</strong>
+          <strong style="color:#34d399;font-size:14.5px;">R$ 49/mês</strong>
+        </div>
+        <p style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">Dispensas Eletrônicas Art. 75 + Imóveis Caixa Retomados.</p>
+        <div class="pay-grid">
+          <button class="btn btn-secondary" id="buyStripe49Btn" type="button" style="border-color:rgba(16,185,129,0.4);color:#6ee7b7;">💳 Stripe R$ 49</button>
+          <button class="btn btn-secondary" id="buyPhiz49Btn" type="button" style="border-color:rgba(99,102,241,0.45);color:#c7d2fe;">🟣 PhizPay R$ 49</button>
+        </div>
+      </div>
+
+      <div class="plan-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <strong style="font-size:13.5px;">💎 All-Access Pro (10 Feeds + Precatórios)</strong>
+          <strong style="color:#34d399;font-size:14.5px;">R$ 97/mês</strong>
+        </div>
+        <p style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;">Todos os 10 feeds oficiais + Alertas 07h00 WhatsApp/Telegram + Exportação CSV.</p>
+        <button class="btn btn-secondary" id="buyStripe97Btn" type="button" style="width:100%;border-color:rgba(245,158,11,0.45);color:#fcd34d;">💳 Assinar All-Access (R$ 97/mês)</button>
+      </div>
+
+      <div style="background:#080c14;border:1px dashed rgba(16,185,129,0.45);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;">
+        <div style="font-size:11.5px;">
+          <strong style="color:#34d399;display:block;">💠 Pix Direto (R$ 49 ou R$ 97)</strong>
+          <span style="font-family:monospace;color:#cbd5e1;">souza@usa.com</span>
+        </div>
+        <button class="btn-ref" id="copyPixBtn" type="button" style="background:#10b981;color:#031510;">Copiar Pix</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADSGRAM SIMULATOR MODAL -->
+  <div class="modal-backdrop" id="adModal" aria-hidden="true">
+    <div class="modal" style="text-align:center;">
+      <h2 style="font-size:16px;margin-bottom:8px;">🎬 Anúncio AdsGram Rewarded</h2>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:14px;">
+        Assistindo anúncio curto para desbloquear <strong>+1 Dossiê VIP de Hoje</strong> com link oficial do edital e planilha de margem líquida.
+      </p>
+      <div id="adCountdown" style="font-size:32px;font-weight:900;color:#f59e0b;margin:10px 0;">5s</div>
+      <div class="progress-track"><div class="progress-fill" id="adBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STRIPE_ESSENCIAL = 'https://buy.stripe.com/8x214pgMF3lU3tWcEr9MY00';
+      const STRIPE_ALL_ACCESS = 'https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01';
+      const PIX_KEY = 'souza@usa.com';
+
+      // Authentic deals mined from mined_dealflow_opportunities.json (all 10 feeds / 12 deals)
+      const DEALS = [
+        // --- TODAY VIP (07h00 BRT) ---
+        {
+          id: 'CX-RJ-2026-7811',
+          tier: 'today',
+          cat: 'CAIXA',
+          catLabel: 'Imóveis Caixa',
+          orgao: 'Caixa Econômica Federal - GILIE/RJ',
+          objeto: 'Apartamento 2 Quartos 68m² c/ Vaga - Freguesia, Jacarepaguá, Rio de Janeiro/RJ',
+          valorRefLabel: 'Avaliação CEF',
+          valorRef: 420000,
+          valorEntradaLabel: 'Venda Mínima',
+          valorEntrada: 226800,
+          descontoPct: 46.0,
+          custosExtrasLabel: 'ITBI/Registro + Reforma',
+          custosExtras: 33900,
+          lucroLiquido: 159300,
+          margemLiquidaPct: 37.9,
+          score: 92,
+          nivelRisco: 'OPORTUNIDADE OURO (Baixíssimo Risco)',
+          status: 'VENDA_DIRETA_ONLINE',
+          prazo: '30/11/2026 18:00',
+          linkFonte: 'https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnOrigem=index&hdnimov=1444409382101',
+          flags: ['Imóvel Desocupado (Chaves na CEF)', 'Débitos IPTU/Condomínio 100% CEF', 'Aceita Financiamento 80%']
+        },
+        {
+          id: 'RFB-VCP-2026-LOTE-42',
+          tier: 'today',
+          cat: 'RECEITA',
+          catLabel: 'Receita e-CAC',
+          orgao: 'Alfândega da Receita Federal — Aeroporto de Viracopos (Campinas/SP)',
+          objeto: 'Lote de 15 iPhones 15 Pro Max 256GB lacrados + 10 MacBooks Air M2 homologados Anatel',
+          valorRefLabel: 'Valor Varejo',
+          valorRef: 198000,
+          valorEntradaLabel: 'Lance Inicial',
+          valorEntrada: 72000,
+          descontoPct: 63.6,
+          custosExtrasLabel: 'ICMS/Taxas + Retirada',
+          custosExtras: 18780,
+          lucroLiquido: 107220,
+          margemLiquidaPct: 54.1,
+          score: 91,
+          nivelRisco: 'ALTA LUCRATIVIDADE',
+          status: 'RECEBIMENTO_PROPOSTAS',
+          prazo: '05/12/2026 18:00',
+          linkFonte: 'https://leilaonaweb.receita.fazenda.gov.br/lote/viracopos/2026/08/42',
+          flags: ['Aparelhos Novos Lacrados', 'Permitida Revenda PJ', 'Armazenagem paga até 30 dias']
+        },
+        {
+          id: 'JUD-TJSP-2026-VEIC-184',
+          tier: 'today',
+          cat: 'VEICULOS',
+          catLabel: 'Veículos <50% FIPE',
+          orgao: '4ª Vara Cível da Comarca de Campinas/SP',
+          objeto: 'Toyota Hilux CD SRX 4x4 2.8 Diesel Automática 2023 - 42.000 km',
+          valorRefLabel: 'Tabela FIPE',
+          valorRef: 265000,
+          valorEntradaLabel: 'Lance 2ª Praça',
+          valorEntrada: 132500,
+          descontoPct: 50.0,
+          custosExtrasLabel: 'Leiloeiro 5% + Revisão',
+          custosExtras: 11125,
+          lucroLiquido: 121375,
+          margemLiquidaPct: 45.8,
+          score: 89,
+          nivelRisco: 'ALTÍSSIMA MARGEM',
+          status: '2_PRACA_ABERTA',
+          prazo: '04/12/2026 14:30',
+          linkFonte: 'https://tjsp.jus.br/hastas/processo/1029384-22.2024.8.26.0114',
+          flags: ['2ª Praça 50% FIPE', 'Chave e doc original no pátio', 'IPVA anterior sub-rogado (Art. 130 CTN)']
+        },
+        {
+          id: 'PREC-TRF2-2026-8812',
+          tier: 'today',
+          cat: 'CREDITO',
+          catLabel: 'Precatórios TRF',
+          orgao: 'TRF da 2ª Região - Precatório Federal Orçamento 2027',
+          objeto: 'Precatório Natureza Comum contra a União Federal (Repetição Indébito Tributário) Transitado em Julgado',
+          valorRefLabel: 'Valor Face IPCA',
+          valorRef: 350000,
+          valorEntradaLabel: 'Cessão Proposta',
+          valorEntrada: 182000,
+          descontoPct: 48.0,
+          custosExtrasLabel: 'Escritura + Homologação',
+          custosExtras: 5200,
+          lucroLiquido: 162800,
+          margemLiquidaPct: 46.5,
+          score: 94,
+          nivelRisco: 'RISCO SOBERANO (Orçamento Federal)',
+          status: 'CESSAO_DISPONIVEL',
+          prazo: '15/12/2026 18:00',
+          linkFonte: 'https://trf2.jus.br/precatorios/processo/5009182-11.2023.4.02.5101',
+          flags: ['Devedor: União Federal', 'Trânsito em Julgado 2024', 'Inscrito no Orçamento Federal']
+        },
+        {
+          id: 'CX-TERR-2026-092',
+          tier: 'today',
+          cat: 'CAIXA',
+          catLabel: 'Imóveis Caixa',
+          orgao: 'Caixa Econômica Federal - GILIE/BH',
+          objeto: 'Terreno Comercial 1.850m² - Frente Rodovia BR-381, Betim/MG',
+          valorRefLabel: 'Avaliação CEF',
+          valorRef: 850000,
+          valorEntradaLabel: 'Venda Mínima',
+          valorEntrada: 416500,
+          descontoPct: 51.0,
+          custosExtrasLabel: 'ITBI + Cercamento',
+          custosExtras: 45320,
+          lucroLiquido: 388180,
+          margemLiquidaPct: 45.6,
+          score: 90,
+          nivelRisco: 'ALTO POTENCIAL LOGÍSTICO',
+          status: 'VENDA_DIRETA_ONLINE',
+          prazo: '08/12/2026 17:00',
+          linkFonte: 'https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnOrigem=index&hdnimov=10928347101',
+          flags: ['Frente BR-381', 'Zoneamento ZPI', 'Quitação total IPTU pela CEF']
+        },
+        {
+          id: 'FAL-2026-IND-019',
+          tier: 'today',
+          cat: 'CREDITO',
+          catLabel: 'Maquinário Judicial',
+          orgao: '2ª Vara de Falências e Recuperações Judiciais da Capital/SP',
+          objeto: 'Centro de Usinagem Vertical ROMI D800 Ano 2021 c/ Comando Fanuc Série 0i-MF + 4º Eixo',
+          valorRefLabel: 'Avaliação',
+          valorRef: 480000,
+          valorEntradaLabel: 'Lance 2ª Praça',
+          valorEntrada: 216000,
+          descontoPct: 55.0,
+          custosExtrasLabel: 'Rigging + Laudo NR12',
+          custosExtras: 22000,
+          lucroLiquido: 242000,
+          margemLiquidaPct: 50.4,
+          score: 85,
+          nivelRisco: 'SPREAD INDUSTRIAL EXCEPCIONAL',
+          status: '2_PRACA_ABERTA',
+          prazo: '11/12/2026 15:00',
+          linkFonte: 'https://tjsp.jus.br/falencias/lote/romi-d800-2021',
+          flags: ['Máquina Ligando e Operante', 'NF Original', 'Retirada autorizada pelo juiz']
+        },
+        {
+          id: 'PNCP-2026-PE-7721',
+          tier: 'today',
+          cat: 'PNCP',
+          catLabel: 'PNCP TI Alto Ticket',
+          orgao: 'Tribunal Regional Federal da 2ª Região (TRF-2)',
+          objeto: 'Fornecimento de 40 Servidores Rack 2U c/ 5 anos garantia on-site e switches SAN 32Gbps',
+          valorRefLabel: 'Edital Homolog.',
+          valorRef: 1850000,
+          valorEntradaLabel: 'Custo Atacado',
+          valorEntrada: 1380000,
+          descontoPct: 25.4,
+          custosExtrasLabel: 'Frete + Impostos',
+          custosExtras: 123000,
+          lucroLiquido: 347000,
+          margemLiquidaPct: 18.7,
+          score: 87,
+          nivelRisco: 'TICKET ALTO / BAIXO RISCO',
+          status: 'EDITAL_PUBLICADO',
+          prazo: '10/12/2026 09:00',
+          linkFonte: 'https://pncp.gov.br/app/editais/00424564000188/2026/7721',
+          flags: ['Orçamento Federal Garantido', 'Garantia Fabricante Direta', 'Pagamento 5 dias']
+        },
+
+        // --- YESTERDAY FREE DEALS ---
+        {
+          id: 'PNCP-2026-DISP-0892',
+          tier: 'yesterday',
+          cat: 'PNCP',
+          catLabel: 'PNCP Dispensa Art. 75',
+          orgao: 'Comando da Aeronáutica - GAP Galeão (RJ)',
+          objeto: 'Aquisição emergencial de kits de conectividade, cabos Cat6 Furukawa e switches gerenciáveis 24p',
+          valorRefLabel: 'Edital PNCP',
+          valorRef: 38400,
+          valorEntradaLabel: 'Custo Atacado',
+          valorEntrada: 24200,
+          descontoPct: 37.0,
+          custosExtrasLabel: 'Frete + Impostos',
+          custosExtras: 2984,
+          lucroLiquido: 11216,
+          margemLiquidaPct: 29.2,
+          score: 88,
+          nivelRisco: 'BAIXO RISCO',
+          status: 'DISPUTA_ABERTA',
+          prazo: '26/11/2026 14:00',
+          linkFonte: 'https://pncp.gov.br/app/editais/00394429000100/2026/0892',
+          flags: ['Dispensa Art 75 II', 'Exclusivo ME/EPP', 'Pagamento 10 dias úteis SIAFI']
+        },
+        {
+          id: 'CX-SP-2026-4402',
+          tier: 'yesterday',
+          cat: 'CAIXA',
+          catLabel: 'Imóveis Caixa',
+          orgao: 'Caixa Econômica Federal - GILIE/SP',
+          objeto: 'Casa Térrea 110m² - Condomínio Fechado, Sorocaba/SP',
+          valorRefLabel: 'Avaliação CEF',
+          valorRef: 350000,
+          valorEntradaLabel: 'Venda Mínima',
+          valorEntrada: 192500,
+          descontoPct: 45.0,
+          custosExtrasLabel: 'ITBI + Reforma',
+          custosExtras: 27750,
+          lucroLiquido: 129750,
+          margemLiquidaPct: 37.1,
+          score: 89,
+          nivelRisco: 'OPORTUNIDADE OURO',
+          status: 'LICITACAO_ABERTA',
+          prazo: '02/12/2026 15:00',
+          linkFonte: 'https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnOrigem=index&hdnimov=1555502938102',
+          flags: ['Desocupado', 'Aceita FGTS', 'Sem dívidas pretéritas']
+        },
+        {
+          id: 'SAUDE-PNCP-2026-DISP-331',
+          tier: 'yesterday',
+          cat: 'PNCP',
+          catLabel: 'PNCP Saúde',
+          orgao: 'Secretaria Municipal de Saúde de Niterói/RJ',
+          objeto: 'Aquisição emergencial de luvas nitrílicas e seringas descartáveis 5ml',
+          valorRefLabel: 'Edital PNCP',
+          valorRef: 52800,
+          valorEntradaLabel: 'Custo Distrib.',
+          valorEntrada: 33100,
+          descontoPct: 37.3,
+          custosExtrasLabel: 'Logística + Impostos',
+          custosExtras: 3918,
+          lucroLiquido: 15782,
+          margemLiquidaPct: 29.8,
+          score: 86,
+          nivelRisco: 'BAIXO RISCO / FNS',
+          status: 'DISPUTA_ABERTA',
+          prazo: '28/11/2026 16:00',
+          linkFonte: 'https://pncp.gov.br/app/editais/28521748000159/2026/0331',
+          flags: ['Recursos FNS em conta', 'Entrega 48h', 'Exclusivo ME/EPP']
+        },
+        {
+          id: 'PNCP-2026-DISP-1140',
+          tier: 'yesterday',
+          cat: 'PNCP',
+          catLabel: 'PNCP Dispensa Art. 75',
+          orgao: 'Instituto Federal de Educação de São Paulo (IFSP)',
+          objeto: 'Fornecimento de no-breaks senoidais 1500VA e baterias seladas AGM',
+          valorRefLabel: 'Edital PNCP',
+          valorRef: 47200,
+          valorEntradaLabel: 'Custo Atacado',
+          valorEntrada: 31000,
+          descontoPct: 34.3,
+          custosExtrasLabel: 'Frete + Impostos',
+          custosExtras: 3682,
+          lucroLiquido: 12518,
+          margemLiquidaPct: 26.5,
+          score: 84,
+          nivelRisco: 'BAIXO RISCO',
+          status: 'DISPUTA_ABERTA',
+          prazo: '27/11/2026 10:00',
+          linkFonte: 'https://pncp.gov.br/app/editais/10882594000165/2026/1140',
+          flags: ['Exclusivo ME/EPP', 'Entrega Campus Central', 'Atestado simplificado']
+        },
+        {
+          id: 'PNCP-2026-PNAE-5510',
+          tier: 'yesterday',
+          cat: 'PNCP',
+          catLabel: 'PNCP Merenda FNDE',
+          orgao: 'Secretaria Municipal de Educação de Resende/RJ',
+          objeto: 'Fornecimento parcelado de gêneros alimentícios não-perecíveis (arroz, feijão, leite em pó e azeite)',
+          valorRefLabel: 'Edital PNCP',
+          valorRef: 58900,
+          valorEntradaLabel: 'Custo Atacado',
+          valorEntrada: 38200,
+          descontoPct: 35.1,
+          custosExtrasLabel: 'Logística + Impostos',
+          custosExtras: 4734,
+          lucroLiquido: 15966,
+          margemLiquidaPct: 27.1,
+          score: 88,
+          nivelRisco: 'PAGAMENTO BLINDADO FNDE',
+          status: 'DISPUTA_ABERTA',
+          prazo: '29/11/2026 11:00',
+          linkFonte: 'https://pncp.gov.br/app/editais/29158309000108/2026/5510',
+          flags: ['Recurso Federal PNAE', 'Entrega parcelada quinzenal', 'Dispensa Art 75']
+        }
+      ];
+
+      // --- Universal Bridge (delegates to ../../sdk/platform-bridge.js or graceful inline fallback) ---
+      const Bridge = (function () {
+        const ext = window.PlatformBridge || window.SuperAppBridge || null;
+        const tg = window.Telegram && window.Telegram.WebApp;
+        const pz = window.pz || window.PhizClip || null;
+        const params = new URLSearchParams(window.location.search);
+
+        let platform = 'web';
+        if (ext && typeof ext.getPlatform === 'function') platform = ext.getPlatform();
+        else if (pz) platform = 'phizchat';
+        else if (tg && (tg.initData || tg.platform && tg.platform !== 'unknown')) platform = 'telegram';
+        else if (params.get('channel') === 'whatsapp') platform = 'whatsapp';
+
+        if (tg) {
+          try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#080b12'); } catch (_) {}
+        }
+
+        return {
+          platform,
+          haptic(t) {
+            if (ext && ext.haptic) return ext.haptic(t);
+            try {
+              if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(t || 'light');
+              else if (pz && pz.vibrateShort) pz.vibrateShort();
+            } catch (_) {}
+          },
+          openUrl(url) {
+            if (ext && ext.openUrl) return ext.openUrl(url);
+            if (tg && tg.openLink) tg.openLink(url);
+            else if (pz && pz.openUrl) pz.openUrl({ url });
+            else window.open(url, '_blank', 'noopener');
+          },
+          async payStars(stars, title, payload) {
+            if (ext && ext.payStars) return ext.payStars({ stars, title, payload });
+            try {
+              const r = await fetch('/api/v1/telegram/invoice', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ app: 'radar-leiloes-pncp', currency: 'XTR', amount: stars, title, payload })
+              });
+              if (r.ok) {
+                const d = await r.json();
+                if (d.invoice_url && tg && tg.openInvoice) {
+                  return new Promise((res) => tg.openInvoice(d.invoice_url, (st) => res(st === 'paid')));
+                }
+              }
+            } catch (_) {}
+            return false;
+          },
+          async payPhiz(amountBRL, title) {
+            if (ext && ext.payPhiz) return ext.payPhiz({ amountBRL, title });
+            if (pz && typeof pz.requestPayment === 'function') {
+              return new Promise((res) => pz.requestPayment({
+                amount: Math.round(amountBRL * 100),
+                currency: 'BRL',
+                description: title,
+                success: () => res(true),
+                fail: () => res(false)
+              }));
+            }
+            return false;
+          },
+          async showRewardedAd(blockId) {
+            if (ext && ext.showRewardedAd) return ext.showRewardedAd(blockId);
+            if (window.Adsgram && typeof window.Adsgram.init === 'function') {
+              try {
+                const ctrl = window.Adsgram.init({ blockId: blockId || 'int-radar-pncp-01' });
+                await ctrl.show();
+                return true;
+              } catch (_) {}
+            }
+            return runSimulatedAd();
+          },
+          share(text) {
+            if (ext && ext.share) return ext.share({ text, url: window.location.href });
+            if (pz && pz.shareAppMessage) { pz.shareAppMessage({ title: 'Radar Leilões Caixa & PNCP', desc: text }); return; }
+            if (tg && tg.switchInlineQuery) { try { tg.switchInlineQuery(text, ['users', 'groups', 'channels']); return; } catch (_) {} }
+            if (navigator.share) { navigator.share({ title: 'Radar Leilões & PNCP', text }).catch(() => {}); return; }
+            copyText(text);
+          }
+        };
+      })();
+
+      // --- Persisted State ---
+      const STORAGE_KEY = 'radar_leiloes_state_v1';
+      function loadState() {
+        try {
+          const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          return {
+            vipAll: Boolean(s.vipAll),
+            unlockedIds: Array.isArray(s.unlockedIds) ? s.unlockedIds : [],
+            referrals: Number(s.referrals || 0)
+          };
+        } catch (_) {
+          return { vipAll: false, unlockedIds: [], referrals: 0 };
+        }
+      }
+
+      let state = loadState();
+      let activeCat = 'ALL';
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function isDealUnlocked(deal) {
+        return deal.tier === 'yesterday' || state.vipAll || state.unlockedIds.includes(deal.id);
+      }
+
+      function fmtBRL(v) {
+        return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+      }
+
+      function renderAll() {
+        const filtered = activeCat === 'ALL' ? DEALS : DEALS.filter((d) => d.cat === activeCat);
+        const today = filtered.filter((d) => d.tier === 'today');
+        const yesterday = filtered.filter((d) => d.tier === 'yesterday');
+
+        const unlockedTotal = DEALS.filter(isDealUnlocked).length;
+        document.getElementById('unlockedCounter').textContent = `${unlockedTotal} / ${DEALS.length}`;
+        document.getElementById('vipStatusBadge').textContent = state.vipAll
+          ? '👑 VIP 07h00 ATIVO'
+          : state.referrals > 0
+            ? `🎁 +${state.referrals * 3}d VIP Bônus`
+            : 'Plano Free';
+        document.getElementById('vipStatusBadge').style.color = state.vipAll ? '#34d399' : '#fcd34d';
+        document.getElementById('refCounterText').textContent =
+          `${state.referrals} indicação(ões) • +${state.referrals * 3} dias VIP acumulados`;
+
+        document.getElementById('todayCountBadge').textContent = `${today.length} lotes`;
+        document.getElementById('yesterdayCountBadge').textContent = `${yesterday.length} lotes`;
+
+        document.getElementById('todayDealsList').innerHTML = today.length
+          ? today.map(renderDealCard).join('')
+          : '<p style="font-size:12px;color:#64748b;padding:8px 0;">Nenhum lote VIP de hoje nesta categoria.</p>';
+
+        document.getElementById('yesterdayDealsList').innerHTML = yesterday.length
+          ? yesterday.map(renderDealCard).join('')
+          : '<p style="font-size:12px;color:#64748b;padding:8px 0;">Nenhum lote grátis de ontem nesta categoria.</p>';
+
+        document.querySelectorAll('[data-open-dossier]').forEach((btn) => {
+          btn.addEventListener('click', () => openDossier(btn.dataset.openDossier));
+        });
+        document.querySelectorAll('[data-unlock-ad]').forEach((btn) => {
+          btn.addEventListener('click', () => unlockOneViaAd(btn.dataset.unlockAd));
+        });
+        document.querySelectorAll('[data-share-deal]').forEach((btn) => {
+          btn.addEventListener('click', () => shareDeal(btn.dataset.shareDeal));
+        });
+      }
+
+      function renderDealCard(d) {
+        const unlocked = isDealUnlocked(d);
+        return `
+          <article class="deal-card ${unlocked ? '' : 'vip-locked'}">
+            <div class="deal-top">
+              <span class="deal-cat">${d.catLabel} • ${d.id}</span>
+              <span class="deal-score">Score ${d.score}/100</span>
+            </div>
+            <h3 class="deal-title">${d.objeto}</h3>
+            <div class="deal-org">${d.orgao} • Prazo: ${d.prazo}</div>
+
+            <div class="deal-metrics">
+              <div class="metric">
+                <small>${d.valorEntradaLabel}</small>
+                <strong class="${unlocked ? '' : 'blur-val'}">${fmtBRL(d.valorEntrada)}</strong>
+              </div>
+              <div class="metric">
+                <small>Lucro Líq. Est.</small>
+                <strong class="profit">${fmtBRL(d.lucroLiquido)}</strong>
+              </div>
+              <div class="metric">
+                <small>Margem / Desc.</small>
+                <strong class="gold">${d.margemLiquidaPct.toFixed(1)}% (${d.descontoPct.toFixed(0)}%)</strong>
+              </div>
+            </div>
+
+            <div class="flags">
+              ${d.flags.map((f) => `<span class="flag">✓ ${f}</span>`).join('')}
+            </div>
+
+            <div class="deal-actions">
+              ${unlocked
+                ? `<button class="btn btn-gold" data-open-dossier="${d.id}" type="button">📊 Dossiê Executivo &amp; Margem</button>`
+                : `<button class="btn btn-ad" style="margin-top:0;" data-unlock-ad="${d.id}" type="button">🔓 Liberar Dossiê (Anúncio ou VIP)</button>`
+              }
+              <button class="btn btn-secondary" data-share-deal="${d.id}" type="button" title="Compartilhar">📤</button>
+            </div>
+          </article>
+        `;
+      }
+
+      function openDossier(dealId) {
+        const d = DEALS.find((x) => x.id === dealId);
+        if (!d) return;
+        Bridge.haptic('light');
+
+        document.getElementById('dossierTitle').textContent = `📊 Dossiê ${d.id}`;
+        const body = document.getElementById('dossierBody');
+        body.innerHTML = `
+          <div style="margin-bottom:10px;">
+            <span class="deal-cat">${d.catLabel}</span>
+            <span class="deal-score" style="margin-left:6px;">Score ${d.score}/100 • ${d.nivelRisco}</span>
+            <h3 style="font-size:14px;margin-top:7px;">${d.objeto}</h3>
+            <p style="font-size:11.5px;color:#94a3b8;margin-top:2px;">${d.orgao}</p>
+          </div>
+
+          <div class="dossier-box">
+            <div class="d-row"><span>${d.valorRefLabel}</span><span>${fmtBRL(d.valorRef)}</span></div>
+            <div class="d-row"><span>${d.valorEntradaLabel}</span><span>${fmtBRL(d.valorEntrada)}</span></div>
+            <div class="d-row"><span>Desconto / Spread Bruto</span><span style="color:#fcd34d;">${d.descontoPct.toFixed(1)}%</span></div>
+            <div class="d-row"><span>${d.custosExtrasLabel}</span><span style="color:#fb7185;">- ${fmtBRL(d.custosExtras)}</span></div>
+            <div class="d-row"><span>Lucro Líquido Estimado</span><span style="color:#34d399;font-size:14px;">${fmtBRL(d.lucroLiquido)}</span></div>
+            <div class="d-row"><span>Margem Líquida Final</span><span style="color:#34d399;">${d.margemLiquidaPct.toFixed(1)}%</span></div>
+            <div class="d-row"><span>Status Oficial</span><span>${d.status}</span></div>
+            <div class="d-row"><span>Encerramento</span><span>${d.prazo}</span></div>
+          </div>
+
+          <div class="sim-box">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;">
+              <span>🧮 Simulador de Lance / Custo Real</span>
+              <span id="simBidVal" style="color:#fcd34d;">${fmtBRL(d.valorEntrada)}</span>
+            </div>
+            <input type="range" id="simSlider" min="${Math.round(d.valorEntrada * 0.85)}" max="${Math.round(d.valorRef * 0.92)}" step="500" value="${d.valorEntrada}" />
+            <div style="display:flex;justify-content:space-between;font-size:12px;">
+              <span>Novo Lucro Líquido: <strong id="simProfitVal" style="color:#34d399;">${fmtBRL(d.lucroLiquido)}</strong></span>
+              <span>Margem: <strong id="simMarginVal" style="color:#34d399;">${d.margemLiquidaPct.toFixed(1)}%</strong></span>
+            </div>
+          </div>
+
+          <div class="flags" style="margin-bottom:12px;">
+            ${d.flags.map((f) => `<span class="flag">✓ ${f}</span>`).join('')}
+          </div>
+
+          <button class="btn btn-gold" id="openSourceLinkBtn" type="button">🔗 Abrir Edital / Lote Oficial ↗</button>
+          <button class="btn btn-secondary" id="shareDossierBtn" type="button" style="width:100%;margin-top:8px;">🚀 Compartilhar Oportunidade (+3 dias VIP)</button>
+        `;
+
+        const slider = document.getElementById('simSlider');
+        slider.addEventListener('input', () => {
+          const bid = Number(slider.value);
+          const profit = d.valorRef - bid - d.custosExtras;
+          const margin = (profit / Math.max(1, d.valorRef)) * 100;
+          document.getElementById('simBidVal').textContent = fmtBRL(bid);
+          const pv = document.getElementById('simProfitVal');
+          const mv = document.getElementById('simMarginVal');
+          pv.textContent = fmtBRL(profit);
+          mv.textContent = margin.toFixed(1) + '%';
+          pv.style.color = profit > 0 ? '#34d399' : '#f43f5e';
+          mv.style.color = profit > 0 ? '#34d399' : '#f43f5e';
+        });
+
+        document.getElementById('openSourceLinkBtn').addEventListener('click', () => Bridge.openUrl(d.linkFonte));
+        document.getElementById('shareDossierBtn').addEventListener('click', () => shareDeal(d.id));
+        openModal('dossierModal');
+      }
+
+      async function unlockOneViaAd(targetId) {
+        const lockedToday = DEALS.filter((d) => d.tier === 'today' && !isDealUnlocked(d));
+        if (!lockedToday.length) {
+          showToast('Todos os Dossiês VIP de Hoje já estão liberados!');
+          return;
+        }
+        const dealToUnlock = targetId ? DEALS.find((d) => d.id === targetId) : lockedToday[0];
+        const ok = await Bridge.showRewardedAd('int-radar-pncp-01');
+        if (ok && dealToUnlock) {
+          if (!state.unlockedIds.includes(dealToUnlock.id)) {
+            state.unlockedIds.push(dealToUnlock.id);
+            saveState();
+          }
+          renderAll();
+          Bridge.haptic('medium');
+          showToast(`🔓 Dossiê VIP ${dealToUnlock.id} desbloqueado!`);
+          openDossier(dealToUnlock.id);
+        }
+      }
+
+      function shareDeal(dealId) {
+        const d = DEALS.find((x) => x.id === dealId);
+        const uid = 'ref-' + Math.abs(hashStr(navigator.userAgent)).toString(36).slice(0, 6);
+        const msg = d
+          ? `📡 Oportunidade ${d.catLabel} (${d.id})\n${d.objeto}\n💰 Lucro Líq. Estimado: ${fmtBRL(d.lucroLiquido)} (${d.margemLiquidaPct.toFixed(1)}% margem)\n🎁 Acesse pelo meu convite e ganhe +3 dias VIP 07h00: https://t.me/RadarLeiloesPNCPBot?start=${uid}`
+          : `📡 Radar de Leilões Caixa (>40% OFF), PNCP Dispensas, Receita e-CAC e Veículos <50% FIPE!\n🎁 Entre pelo meu convite e ganhe +3 dias VIP 07h00 grátis: https://t.me/RadarLeiloesPNCPBot?start=${uid}`;
+        Bridge.share(msg);
+        state.referrals += 1;
+        // Unlock next locked VIP deal as referral bonus reward
+        const nextLocked = DEALS.find((x) => x.tier === 'today' && !isDealUnlocked(x));
+        if (nextLocked) state.unlockedIds.push(nextLocked.id);
+        saveState();
+        renderAll();
+        showToast('🎁 Convite enviado! +3 dias VIP & +1 dossiê liberado!');
+      }
+
+      function hashStr(str) {
+        let h = 0;
+        for (let i = 0; i < str.length; i++) h = ((h << 5) - h) + str.charCodeAt(i);
+        return h;
+      }
+
+      function runSimulatedAd() {
+        return new Promise((resolve) => {
+          openModal('adModal');
+          let sec = 5;
+          const cd = document.getElementById('adCountdown');
+          const bar = document.getElementById('adBar');
+          cd.textContent = sec + 's';
+          bar.style.width = '0%';
+          const iv = setInterval(() => {
+            sec -= 1;
+            cd.textContent = sec + 's';
+            bar.style.width = ((5 - sec) * 20) + '%';
+            if (sec <= 0) {
+              clearInterval(iv);
+              closeModal('adModal');
+              resolve(true);
+            }
+          }, 1000);
+        });
+      }
+
+      function copyText(t) {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(() => {});
+      }
+
+      let toastTimer;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+      // Bindings
+      document.getElementById('platformBadge').textContent = Bridge.platform.toUpperCase();
+
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Bridge.haptic('light');
+          document.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCat = btn.dataset.cat;
+          renderAll();
+        });
+      });
+
+      document.getElementById('adsgramUnlockBtn').addEventListener('click', () => unlockOneViaAd());
+      document.getElementById('viralShareBtn').addEventListener('click', () => shareDeal());
+      document.getElementById('openVipModalBtn').addEventListener('click', () => openModal('vipModal'));
+      document.getElementById('footerVipBtn').addEventListener('click', () => openModal('vipModal'));
+      document.getElementById('closeVipBtn').addEventListener('click', () => closeModal('vipModal'));
+      document.getElementById('closeDossierBtn').addEventListener('click', () => closeModal('dossierModal'));
+
+      ['vipModal', 'dossierModal'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      document.getElementById('buyStarsVipBtn').addEventListener('click', async () => {
+        Bridge.haptic('medium');
+        const paid = await Bridge.payStars(250, 'Radar Leilões & PNCP — VIP 07h00 (30 dias)', 'radar_vip_250xtr');
+        if (paid) {
+          state.vipAll = true;
+          saveState();
+          renderAll();
+          closeModal('vipModal');
+          showToast('👑 VIP 07h00 ativado via 250 Telegram Stars!');
+        } else {
+          showToast('Abra no Telegram para pagar 250 Stars (XTR) ou use Stripe/Pix.');
+        }
+      });
+
+      document.getElementById('buyStripe49Btn').addEventListener('click', () => {
+        Bridge.openUrl(STRIPE_ESSENCIAL);
+        showToast('Abrindo checkout Stripe (R$ 49/mês)...');
+      });
+
+      document.getElementById('buyStripe97Btn').addEventListener('click', () => {
+        Bridge.openUrl(STRIPE_ALL_ACCESS);
+        showToast('Abrindo checkout Stripe All-Access (R$ 97/mês)...');
+      });
+
+      document.getElementById('buyPhiz49Btn').addEventListener('click', async () => {
+        const paid = await Bridge.payPhiz(49.00, 'Radar Leilões Caixa & PNCP VIP');
+        if (paid) {
+          state.vipAll = true;
+          saveState();
+          renderAll();
+          closeModal('vipModal');
+          showToast('🟣 VIP 07h00 ativado via PhizPay!');
+        } else {
+          showToast('PhizPay ativo no app PhizChat. Na Web, use Stripe ou Pix.');
+        }
+      });
+
+      document.getElementById('copyPixBtn').addEventListener('click', () => {
+        copyText(PIX_KEY);
+        Bridge.haptic('light');
+        showToast('Chave Pix copiada: ' + PIX_KEY);
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

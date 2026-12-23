@@ -1,0 +1,45 @@
+{
+  "manifest_version": 1,
+  "short_name": "engcampo",
+  "name": "Engenharia & Campo Pocket — 10 Calculadoras Técnicas",
+  "bot_username": "@EngCampoPocketBot",
+  "app_url": "https://miniapps.superappfactory.br/eng-campo-pocket/index.html",
+  "category": "Utilities",
+  "tags": ["engineering", "nec", "hvac", "solar", "cnc", "construction", "offline", "brazil"],
+  "languages": ["pt", "en"],
+  "theme": {
+    "header_color": "#0F172A",
+    "background_color": "#0B1120",
+    "viewport_expand": true
+  },
+  "monetization": {
+    "adsgram": {
+      "enabled": true,
+      "block_id": "int-eng-campo-pocket-01",
+      "trigger_cadence": "every_3_free_calculations"
+    },
+    "telegram_stars": {
+      "enabled": true,
+      "currency": "XTR",
+      "products": [
+        {
+          "id": "eng_campo_pro_monthly_stars",
+          "title": "Engenharia & Campo Pro (30 dias)",
+          "description": "Laudo Técnico PDF sem marca d'água, histórico ilimitado e modo 100% livre de anúncios.",
+          "amount_stars": 150,
+          "period_days": 30
+        }
+      ]
+    }
+  },
+  "directories": {
+    "tapps_center": {
+      "category": "Tools & Utilities",
+      "offline_ready": true
+    },
+    "findmini_app": {
+      "category": "Productivity",
+      "viral_inline_share": true
+    }
+  }
+}

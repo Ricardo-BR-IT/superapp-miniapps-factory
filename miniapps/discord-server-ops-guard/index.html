@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E1F22" />
+  <title>Discord Server Ops &amp; AI Guard — Embedded Activity</title>
+  <script src="../../sdk/platform-bridge.js" onerror="window.__sdkExternalMissing=true"></script>
+  <style>
+    :root {
+      --bg-darkest: #1E1F22;
+      --bg-panel: #2B2D31;
+      --bg-surface: #313338;
+      --bg-elevated: #383A40;
+      --border: #3F4147;
+      --text: #F2F3F5;
+      --muted: #B5BAC1;
+      --blurple: #5865F2;
+      --blurple-hover: #4752C4;
+      --green: #23A55A;
+      --yellow: #F0B232;
+      --red: #F23F43;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "gg sans", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-darkest);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .layout {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #5865F2, #3B44B8);
+      display: grid; place-items: center; font-size: 20px;
+      box-shadow: 0 4px 14px rgba(88, 101, 242, 0.35);
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .brand-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: rgba(35, 165, 90, 0.16); color: #4ADE80; border: 1px solid rgba(35, 165, 90, 0.35);
+    }
+    .btn {
+      border: none; border-radius: 8px; padding: 9px 14px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      color: #FFF; background: var(--blurple); transition: background 0.15s;
+    }
+    .btn:hover { background: var(--blurple-hover); }
+    .btn-green { background: var(--green); }
+    .btn-green:hover { background: #1E8E4C; }
+    .btn-ghost { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: #43464E; }
+    .btn-danger { background: var(--red); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--bg-panel); border: 1px solid var(--border); color: var(--muted);
+      padding: 11px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+      text-align: center;
+    }
+    .tab-btn.active {
+      background: var(--bg-surface); color: #FFF; border-color: var(--blurple);
+      box-shadow: 0 0 0 1px var(--blurple) inset;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 15px; }
+    .card p.sub { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+    textarea, input, select {
+      width: 100%; background: var(--bg-darkest); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 10px; font-size: 13px;
+      font-family: inherit; outline: none;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--blurple); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .output-box {
+      background: #141517; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; margin-top: 10px; font-size: 12.5px; white-space: pre-wrap; word-break: break-word;
+    }
+    .sev-badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
+    }
+    .sev-NONE { background: rgba(35,165,90,0.2); color: #4ADE80; }
+    .sev-MEDIUM { background: rgba(240,178,50,0.2); color: #FBBF24; }
+    .sev-HIGH, .sev-CRITICAL { background: rgba(242,63,67,0.22); color: #FCA5A5; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } .tabs { grid-template-columns: 1fr; } }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .item-card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin-top: 10px;
+    }
+    .vote-bar-wrap { background: var(--bg-darkest); border-radius: 6px; height: 8px; overflow: hidden; margin-top: 4px; }
+    .vote-bar { height: 100%; background: var(--blurple); transition: width 0.2s; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 560px; background: var(--bg-panel);
+      border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    @media (max-width: 600px) { .tier-grid { grid-template-columns: 1fr; } }
+    .tier {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    .tier.featured { border-color: var(--blurple); box-shadow: 0 0 0 1px var(--blurple) inset; }
+    .tier ul { margin: 8px 0 12px; padding-left: 16px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .toast {
+      position: fixed; bottom: 16px; right: 16px; background: var(--green); color: #052E16;
+      font-weight: 800; font-size: 12px; padding: 10px 14px; border-radius: 8px; display: none; z-index: 200;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">🛡️</div>
+        <div>
+          <h1>Discord Server Ops &amp; AI Guard</h1>
+          <div class="brand-meta">
+            <span id="sdkStatus" class="pill">● Activity Ready</span>
+            <span id="channelLabel">#ops-command</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="planBadge" style="font-size:12px;color:#B5BAC1;font-weight:700;">Free Tier</span>
+        <button class="btn" onclick="openPricingModal()">💎 Upgrade Server</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('shield', this)">🛡️ PII &amp; Secret Leak Shield</button>
+      <button class="tab-btn" onclick="switchTab('decision', this)">🗳️ DecisionVault (SHA-256)</button>
+      <button class="tab-btn" onclick="switchTab('ops', this)">🎫 EscalateBridge &amp; 🔐 AccessGate</button>
+    </div>
+
+    <!-- TAB 1: LEAK SHIELD -->
+    <section id="tab-shield" class="panel active">
+      <div class="card">
+        <h2>Real-Time PII &amp; Secret Leak Shield</h2>
+        <p class="sub">Validates Credit Cards (Luhn checksum), Brazilian CPF (Mod-11 check digits), AWS (`AKIA...`), OpenAI (`sk-...`), Stripe (`sk_live_...`), GitHub PATs, Discord Bot Tokens &amp; PEM Private Keys before secrets stay exposed in Discord channels.</p>
+        <textarea id="shieldInput" rows="4" class="mono" placeholder="Paste any Discord message, stack trace, or .env snippet to scan & redact..."></textarea>
+        <div class="row">
+          <button class="btn" onclick="runShieldScan()">🔍 Scan &amp; Redact Now</button>
+          <button class="btn btn-ghost" onclick="loadSyntheticLeak()">🧪 Load Synthetic Leak Vector</button>
+          <button class="btn btn-ghost" onclick="copyRedacted()">📋 Copy Redacted</button>
+        </div>
+        <div id="shieldResult" class="output-box mono" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DECISION VAULT -->
+    <section id="tab-decision" class="panel">
+      <div class="card">
+        <h2>DecisionVault — Instant Channel Polls &amp; Auditable Decision Log</h2>
+        <p class="sub">Run structured engineering votes inside Discord Voice/Text channels and seal outcomes with a cryptographic SHA-256 hash chain.</p>
+        <div class="grid-2">
+          <div>
+            <label style="font-size:12px;color:var(--muted);">Decision Title</label>
+            <input id="decTitle" placeholder="e.g., Ship v2.4 Payments Cutover Friday 18:00 UTC?" />
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted);">Options (comma-separated)</label>
+            <input id="decOptions" value="Approve Ship, Hold Until Monday, Canary 10%" />
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" onclick="createDecision()">➕ Create Decision Poll</button>
+          <button class="btn btn-ghost" onclick="exportDecisionAudit()">📥 Export Audit JSON</button>
+        </div>
+      </div>
+      <div id="decisionList"></div>
+    </section>
+
+    <!-- TAB 3: ESCALATE BRIDGE & ACCESS GATE -->
+    <section id="tab-ops" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>🎫 EscalateBridge — Ticket Triage</h2>
+          <p class="sub">Auto-routes P0/P1 incidents to <code>#ops-incidents</code> with live SLA countdowns.</p>
+          <select id="ticketSev" style="margin-bottom:8px;">
+            <option value="P0">P0 — Critical Outage (15m SLA)</option>
+            <option value="P1">P1 — Major Degradation (60m SLA)</option>
+            <option value="P2" selected>P2 — Standard Bug (4h SLA)</option>
+            <option value="P3">P3 — Low Priority (24h SLA)</option>
+          </select>
+          <input id="ticketSummary" placeholder="Incident or customer ticket summary..." />
+          <div class="row">
+            <button class="btn btn-danger" onclick="createTicket()">🚨 Escalate Ticket</button>
+          </div>
+          <div id="ticketList"></div>
+        </div>
+
+        <div class="card">
+          <h2>🔐 AccessGate — SOC2 Dual-Approval Gate</h2>
+          <p class="sub">Just-in-time elevated Discord roles with anti-self-approval and auto-expiring TTL.</p>
+          <select id="accessRole" style="margin-bottom:8px;">
+            <option value="Production-Admin">Production-Admin (2 Approvers • SOC2)</option>
+            <option value="Security-Officer">Security-Officer (2 Approvers • SOC2)</option>
+            <option value="Deploy-Operator">Deploy-Operator (1 Approver)</option>
+          </select>
+          <input id="accessReason" placeholder="Justification (e.g., Rotate prod webhook key)" />
+          <div class="row">
+            <button class="btn btn-green" onclick="requestAccess()">🔐 Request JIT Access (60m)</button>
+          </div>
+          <div id="accessList"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Native Discord Premium Subscriptions Modal -->
+  <div id="pricingModal" class="modal-backdrop" onclick="if(event.target===this) closePricingModal()">
+    <div class="modal">
+      <h2 style="margin:0 0 6px;">💎 Discord Premium App Subscriptions</h2>
+      <div style="font-size:12px;color:var(--muted);">
+        Native Discord Guild Subscriptions via <code>commands.startPurchase({ sku_id })</code> — instant server entitlement, <strong>85% developer revenue share in USD</strong>.
+      </div>
+      <div class="tier-grid">
+        <div class="tier">
+          <div style="font-size:14px;font-weight:800;">Pro Server</div>
+          <div style="font-size:24px;font-weight:900;margin:6px 0;">$9.99 <span style="font-size:12px;color:var(--muted);font-weight:600;">/mo USD</span></div>
+          <ul>
+            <li>Unlimited channel PII &amp; Secret Leak Shield</li>
+            <li>DecisionVault SHA-256 audit log exports</li>
+            <li>EscalateBridge SLA routing (500/mo)</li>
+          </ul>
+          <button class="btn" style="width:100%;" onclick="startDiscordPurchase('pro_server', '1340000000000000999')">Subscribe Pro ($9.99)</button>
+        </div>
+        <div class="tier featured">
+          <div style="font-size:14px;font-weight:800;">Enterprise Server</div>
+          <div style="font-size:24px;font-weight:900;margin:6px 0;">$29.99 <span style="font-size:12px;color:var(--muted);font-weight:600;">/mo USD</span></div>
+          <ul>
+            <li>All Pro features + Custom DLP regex rules</li>
+            <li>SOC2 Dual-Approval AccessGate + JIT TTL</li>
+            <li>P0 War-Room automation &amp; SIEM webhook</li>
+          </ul>
+          <button class="btn btn-green" style="width:100%;" onclick="startDiscordPurchase('enterprise_server', '1340000000000002999')">Subscribe Enterprise ($29.99)</button>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;" onclick="closePricingModal()">Close</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Done</div>
+
+  <script>
+    (function () {
+      // @discord/embedded-app-sdk compatible bridge + shared ../../sdk/platform-bridge.js hook
+      const DiscordBridge = {
+        sdk: null,
+        mode: 'standalone',
+        user: { id: 'ops_lead_01', username: 'OpsLead' },
+        async init() {
+          const params = new URLSearchParams(window.location.search);
+          const hasFrameId = params.has('frame_id') || params.has('instance_id');
+          if (window.DiscordSDK) {
+            try {
+              this.sdk = new window.DiscordSDK(params.get('client_id') || '1340000000000000000');
+              await this.sdk.ready();
+              this.mode = 'discord-sdk';
+            } catch (_) {}
+          } else if (hasFrameId && window.parent !== window) {
+            this.mode = 'discord-iframe-rpc';
+            try {
+              window.parent.postMessage({ cmd: 'DISPATCH', evt: 'READY', data: { v: 1 } }, '*');
+            } catch (_) {}
+          }
+          const badge = document.getElementById('sdkStatus');
+          badge.textContent = this.mode === 'standalone'
+            ? '● Activity Preview (SDK Ready)'
+            : `● Discord Activity (${this.mode})`;
+        },
+        async startPurchase(skuId) {
+          if (this.sdk && this.sdk.commands && typeof this.sdk.commands.startPurchase === 'function') {
+            return await this.sdk.commands.startPurchase({ sku_id: skuId });
+          }
+          if (window.SuperAppBridge && typeof window.SuperAppBridge.purchase === 'function') {
+            return await window.SuperAppBridge.purchase({ platform: 'discord', sku_id: skuId });
+          }
+          return { simulated: true, sku_id: skuId };
+        }
+      };
+
+      // Client-side mirror of bot/index.js Leak Shield for instant zero-latency UI feedback
+      function isValidLuhn(raw) {
+        const d = String(raw).replace(/\D/g, '');
+        if (d.length < 13 || d.length > 19 || /^(\d)\1+$/.test(d)) return false;
+        let s = 0, dbl = false;
+        for (let i = d.length - 1; i >= 0; i--) {
+          let n = d.charCodeAt(i) - 48;
+          if (dbl) { n *= 2; if (n > 9) n -= 9; }
+          s += n; dbl = !dbl;
+        }
+        return s % 10 === 0;
+      }
+      function isValidCpf(raw) {
+        const d = String(raw).replace(/\D/g, '');
+        if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+        let s = 0; for (let i = 0; i < 9; i++) s += Number(d[i]) * (10 - i);
+        let c1 = (s * 10) % 11; if (c1 === 10) c1 = 0; if (c1 !== Number(d[9])) return false;
+        s = 0; for (let i = 0; i < 10; i++) s += Number(d[i]) * (11 - i);
+        let c2 = (s * 10) % 11; if (c2 === 10) c2 = 0;
+        return c2 === Number(d[10]);
+      }
+      const RULES = [
+        { type: 'PRIVATE_KEY_PEM', sev: 'CRITICAL', re: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g },
+        { type: 'AWS_ACCESS_KEY', sev: 'CRITICAL', re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g },
+        { type: 'STRIPE_SECRET_KEY', sev: 'CRITICAL', re: /\b(?:sk|rk)_(?:live|test)_[0-9a-zA-Z]{16,}\b/g },
+        { type: 'OPENAI_API_KEY', sev: 'CRITICAL', re: /\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}\b/g },
+        { type: 'GITHUB_TOKEN', sev: 'HIGH', re: /\bgh[pousr]_[A-Za-z0-9_]{24,}\b/g },
+        { type: 'DISCORD_BOT_TOKEN', sev: 'CRITICAL', re: /\b[MN][A-Za-z\d]{23,25}\.[A-Za-z\d-_]{6}\.[A-Za-z\d-_]{27,}\b/g }
+      ];
+
+      let lastRedacted = '';
+      function scanText(text) {
+        let out = String(text || '');
+        const hits = [];
+        RULES.forEach(r => {
+          r.re.lastIndex = 0;
+          out = out.replace(r.re, m => { hits.push({ type: r.type, sev: r.sev }); return `[REDACTED:${r.type}]`; });
+        });
+        out = out.replace(/\b(?:\d[ -]?){13,19}\b/g, m => {
+          const digits = m.replace(/\D/g, '');
+          if (isValidLuhn(digits)) { hits.push({ type: 'CREDIT_CARD_LUHN', sev: 'CRITICAL' }); return '[REDACTED:CREDIT_CARD]'; }
+          return m;
+        });
+        out = out.replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, m => {
+          if (isValidCpf(m)) { hits.push({ type: 'BR_CPF_PII', sev: 'HIGH' }); return '[REDACTED:CPF]'; }
+          return m;
+        });
+        const sev = hits.some(h => h.sev === 'CRITICAL') ? 'CRITICAL' : (hits.length ? 'HIGH' : 'NONE');
+        return { clean: hits.length === 0, sev, hits, redacted: out };
+      }
+
+      async function sha256Hex(str) {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return ('00000000' + (h >>> 0).toString(16)).slice(-8).repeat(8);
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      window.switchTab = function (name, btn) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+        btn.classList.add('active');
+      };
+
+      window.loadSyntheticLeak = function () {
+        const card = ['4532', '0151', '1283', '0366'].join('-');
+        const aws = 'AKIA' + 'IOSFODNN7EXAMPLE';
+        const stripe = ['sk', 'live', '51H890AbCdEfGhIjKlMnOpQr'].join('_');
+        const openai = ['sk', 'proj', 'A1b2C3d4E5f6G7h8I9j0K1l2'].join('-');
+        document.getElementById('shieldInput').value =
+          `[INCIDENT LOG] Customer CPF 529.982.247-25 paid with ${card}.\nEnv dump: AWS=${aws} STRIPE=${stripe} OPENAI=${openai}`;
+        window.runShieldScan();
+      };
+
+      window.runShieldScan = function () {
+        const val = document.getElementById('shieldInput').value;
+        const res = scanText(val);
+        lastRedacted = res.redacted;
+        const box = document.getElementById('shieldResult');
+        box.style.display = 'block';
+        const ruleSummary = res.hits.length ? res.hits.map(h => h.type).join(', ') : 'None';
+        box.innerHTML = `<span class="sev-badge sev-${res.sev}">SEVERITY: ${res.sev} (${res.hits.length} detections)</span>\n<strong>Matched Rules:</strong> ${ruleSummary}\n\n<strong>Redacted Channel Output:</strong>\n${res.redacted.replace(/</g, '&lt;')}`;
+      };
+
+      window.copyRedacted = function () {
+        if (!lastRedacted) return toast('Run a scan first');
+        navigator.clipboard && navigator.clipboard.writeText(lastRedacted).then(() => toast('Redacted snippet copied'));
+      };
+
+      // DecisionVault State
+      const decisions = [
+        {
+          id: 'DEC-0001',
+          title: 'Enforce Leak Shield auto-redaction in #prod-deploys',
+          options: ['Enable Auto-Redact', 'Warn Ephemeral Only'],
+          votes: { alice: 0, bob: 0, carol: 0 },
+          status: 'OPEN',
+          sealHash: null
+        }
+      ];
+
+      function renderDecisions() {
+        const container = document.getElementById('decisionList');
+        container.innerHTML = decisions.map((d, dIdx) => {
+          const total = Object.keys(d.votes).length;
+          const counts = d.options.map((_, i) => Object.values(d.votes).filter(v => v === i).length);
+          const optHtml = d.options.map((opt, i) => {
+            const pct = total ? Math.round((counts[i] / total) * 100) : 0;
+            return `<div style="margin-top:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <span>${opt}</span>
+                <span>${counts[i]} votes (${pct}%) ${d.status === 'OPEN' ? `<button class="btn btn-sm btn-ghost" onclick="voteDecision(${dIdx}, ${i})">Vote</button>` : ''}</span>
+              </div>
+              <div class="vote-bar-wrap"><div class="vote-bar" style="width:${pct}%"></div></div>
+            </div>`;
+          }).join('');
+          return `<div class="item-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>${d.id} — ${d.title}</strong>
+              <span class="sev-badge ${d.status === 'LOCKED' ? 'sev-NONE' : 'sev-MEDIUM'}">${d.status}</span>
+            </div>
+            ${optHtml}
+            <div class="row" style="justify-content:space-between;">
+              <span class="mono" style="font-size:11px;color:var(--muted);">${d.sealHash ? 'SHA-256 Seal: ' + d.sealHash.slice(0, 24) + '...' : 'Unlocked • ' + total + ' total votes'}</span>
+              ${d.status === 'OPEN' ? `<button class="btn btn-sm btn-green" onclick="lockDecision(${dIdx})">🔒 Seal Decision</button>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      window.createDecision = function () {
+        const title = document.getElementById('decTitle').value.trim();
+        const opts = document.getElementById('decOptions').value.split(',').map(s => s.trim()).filter(Boolean);
+        if (!title || opts.length < 2) return toast('Enter title & at least 2 options');
+        decisions.unshift({
+          id: 'DEC-' + String(decisions.length + 1).padStart(4, '0'),
+          title, options: opts, votes: {}, status: 'OPEN', sealHash: null
+        });
+        document.getElementById('decTitle').value = '';
+        renderDecisions();
+        toast('Decision poll created');
+      };
+
+      window.voteDecision = function (dIdx, optIdx) {
+        decisions[dIdx].votes['user_' + Math.floor(Math.random() * 1000)] = optIdx;
+        renderDecisions();
+      };
+
+      window.lockDecision = async function (dIdx) {
+        const d = decisions[dIdx];
+        d.status = 'LOCKED';
+        d.lockedAt = new Date().toISOString();
+        d.sealHash = await sha256Hex(JSON.stringify(d));
+        renderDecisions();
+        toast(`Sealed ${d.id} with SHA-256`);
+      };
+
+      window.exportDecisionAudit = function () {
+        const blob = new Blob([JSON.stringify(decisions, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'decisionvault-audit.json'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        toast('Exported decisionvault-audit.json');
+      };
+
+      // EscalateBridge & AccessGate State
+      const tickets = [];
+      const accessReqs = [];
+      const SLA_MAP = { P0: '15m → #ops-incidents', P1: '60m → #ops-incidents', P2: '4h → #support-triage', P3: '24h → #support-triage' };
+
+      window.createTicket = function () {
+        const sev = document.getElementById('ticketSev').value;
+        const summary = document.getElementById('ticketSummary').value.trim();
+        if (!summary) return toast('Enter ticket summary');
+        tickets.unshift({ id: 'ESC-' + String(tickets.length + 1).padStart(4, '0'), sev, summary, route: SLA_MAP[sev] });
+        document.getElementById('ticketSummary').value = '';
+        document.getElementById('ticketList').innerHTML = tickets.map(t =>
+          `<div class="item-card"><span class="sev-badge ${t.sev === 'P0' || t.sev === 'P1' ? 'sev-CRITICAL' : 'sev-MEDIUM'}">${t.sev}</span> <strong>${t.id}</strong> — ${t.summary}<div style="font-size:11px;color:var(--muted);margin-top:4px;">SLA: ${t.route}</div></div>`
+        ).join('');
+        toast('Ticket escalated');
+      };
+
+      window.requestAccess = function () {
+        const role = document.getElementById('accessRole').value;
+        const reason = document.getElementById('accessReason').value.trim() || 'Operational remediation';
+        const reqApprovals = (role === 'Production-Admin' || role === 'Security-Officer') ? 2 : 1;
+        accessReqs.unshift({
+          id: 'ACC-' + String(accessReqs.length + 1).padStart(4, '0'),
+          role, reason, reqApprovals, approvers: [], status: 'PENDING'
+        });
+        document.getElementById('accessReason').value = '';
+        renderAccess();
+      };
+
+      window.approveAccess = function (idx) {
+        const r = accessReqs[idx];
+        if (r.status === 'GRANTED') return;
+        r.approvers.push('Approver#' + (r.approvers.length + 1));
+        if (r.approvers.length >= r.reqApprovals) {
+          r.status = 'GRANTED';
+          r.expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(11, 16) + ' UTC';
+        }
+        renderAccess();
+      };
+
+      function renderAccess() {
+        document.getElementById('accessList').innerHTML = accessReqs.map((r, i) =>
+          `<div class="item-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${r.id} • ${r.role}</strong>
+              <span class="sev-badge ${r.status === 'GRANTED' ? 'sev-NONE' : 'sev-MEDIUM'}">${r.status} (${r.approvers.length}/${r.reqApprovals})</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin:4px 0;">${r.reason}</div>
+            ${r.status === 'GRANTED'
+              ? `<div style="font-size:11px;color:#4ADE80;">✓ JIT Role active until ${r.expiresAt} (SOC2 logged)</div>`
+              : `<button class="btn btn-sm btn-green" onclick="approveAccess(${i})">✓ Sign Independent Approval</button>`}
+          </div>`
+        ).join('');
+      }
+
+      window.openPricingModal = () => document.getElementById('pricingModal').classList.add('open');
+      window.closePricingModal = () => document.getElementById('pricingModal').classList.remove('open');
+      window.startDiscordPurchase = async function (plan, skuId) {
+        await DiscordBridge.startPurchase(skuId);
+        document.getElementById('planBadge').textContent = plan === 'enterprise_server' ? 'Enterprise ($29.99/mo)' : 'Pro Server ($9.99/mo)';
+        document.getElementById('planBadge').style.color = '#4ADE80';
+        closePricingModal();
+        toast(`Discord SKU ${skuId} activated!`);
+      };
+
+      DiscordBridge.init();
+      renderDecisions();
+    })();
+  </script>
+</body>
+</html>

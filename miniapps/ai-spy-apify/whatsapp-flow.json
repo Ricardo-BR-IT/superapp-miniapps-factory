@@ -1,0 +1,125 @@
+{
+  "version": "6.0",
+  "data_api_version": "3.0",
+  "routing_model": {
+    "SPY_SELECT_ACTOR": ["SPY_RESULT", "CREDITS_PACK"],
+    "SPY_RESULT": ["CREDITS_PACK"],
+    "CREDITS_PACK": []
+  },
+  "screens": [
+    {
+      "id": "SPY_SELECT_ACTOR",
+      "title": "AI Web & Price Spy",
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextHeading",
+            "text": "15 Apify Actors (ricardo_dev/*)"
+          },
+          {
+            "type": "TextInput",
+            "name": "target_url",
+            "label": "URL Alvo",
+            "input-type": "text",
+            "required": true,
+            "helper-text": "Ex: https://stripe.com/pricing ou https://docs.stripe.com/api"
+          },
+          {
+            "type": "Dropdown",
+            "name": "actor_slug",
+            "label": "Selecione o Apify Actor",
+            "required": true,
+            "data-source": [
+              { "id": "ai-rag-markdown-crawler", "title": "AI RAG Clean Markdown Crawler" },
+              { "id": "saas-pricing-monitor", "title": "SaaS Competitor Pricing Monitor" },
+              { "id": "b2b-lead-contact-enricher", "title": "B2B Lead & Contact Enricher" },
+              { "id": "shopify-woocommerce-spy", "title": "Shopify & WooCommerce Price Spy" },
+              { "id": "tech-stack-fingerprinter", "title": "Tech Stack, Pixel & CRM Fingerprinter" },
+              { "id": "seo-cwv-schema-auditor", "title": "Technical SEO & JSON-LD Auditor" },
+              { "id": "career-ats-job-harvester", "title": "Multi-ATS Career Job Harvester" },
+              { "id": "sec-edgar-filing-extractor", "title": "SEC EDGAR 10-K/10-Q/8-K Extractor" },
+              { "id": "github-oss-talent-scout", "title": "GitHub Developer Talent Scout" },
+              { "id": "gdpr-cookie-privacy-auditor", "title": "GDPR, Cookie & Security Headers Auditor" },
+              { "id": "google-news-pr-sentiment-tracker", "title": "Google News PR Sentiment Tracker" },
+              { "id": "local-business-schema-harvester", "title": "Local Business & Review Harvester" },
+              { "id": "mcp-openapi-endpoint-discoverer", "title": "MCP, OpenAPI & llms.txt Discoverer" },
+              { "id": "real-estate-idx-listing-normalizer", "title": "Real Estate IDX Listing Normalizer" },
+              { "id": "b2b-review-pain-point-miner", "title": "B2B Review Pain-Point Miner" }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Executar Actor (-10 créditos)",
+            "on-click-action": {
+              "name": "data_exchange",
+              "payload": {
+                "action": "run_apify_proxy",
+                "endpoint": "/api/v1/apify/proxy",
+                "actor": "ricardo_dev/${form.actor_slug}",
+                "url": "${form.target_url}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SPY_RESULT",
+      "title": "Resultado Apify Actor",
+      "terminal": true,
+      "data": {
+        "actor_name": { "type": "string", "__example__": "ricardo_dev/ai-rag-markdown-crawler" },
+        "summary": { "type": "string", "__example__": "2 chunks RAG extraídos (642 tokens limpos). Sem boilerplate." },
+        "store_url": { "type": "string", "__example__": "https://apify.com/ricardo_dev/ai-rag-markdown-crawler" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextSubheading", "text": "${data.actor_name}" },
+          { "type": "TextBody", "text": "${data.summary}" },
+          { "type": "TextCaption", "text": "Apify Store: ${data.store_url}" },
+          {
+            "type": "Footer",
+            "label": "Receber Markdown/JSON no Chat",
+            "on-click-action": {
+              "name": "complete",
+              "payload": { "deliver_dataset": true }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CREDITS_PACK",
+      "title": "Pacotes de Créditos AI Spy",
+      "terminal": true,
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextHeading", "text": "Recarregue seus créditos AI Spy" },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "credit_pack",
+            "label": "Escolha o pacote",
+            "required": true,
+            "data-source": [
+              { "id": "pack_120", "title": "120 Créditos (100 Stars / Starter)" },
+              { "id": "pack_700", "title": "700 Créditos (500 Stars / Popular)" },
+              { "id": "pack_3200", "title": "3.200 Créditos (2.000 Stars / Agency)" },
+              { "id": "discord_guild", "title": "Discord Guild Subscription ($9.99-$29.99/mo)" }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Receber Link de Pagamento",
+            "on-click-action": {
+              "name": "complete",
+              "payload": { "credit_pack": "${form.credit_pack}" }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

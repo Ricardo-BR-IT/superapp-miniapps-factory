@@ -1,0 +1,63 @@
+{
+  "manifestVersion": "2.0",
+  "appId": "com.ricardovieira.radar.leiloespncp",
+  "slug": "radar-leiloes-pncp",
+  "name": "Radar de Leilões Caixa & Dispensas PNCP",
+  "shortName": "Radar Leilões",
+  "version": "1.0.0",
+  "description": "Alertas diários 07h00 de Dispensas Eletrônicas PNCP, Imóveis Caixa (>40% OFF), Lotes Receita Federal e-CAC, Veículos Judiciais (<50% FIPE) e Precatórios com Dossiê Executivo de Margem Líquida.",
+  "category": "FINANCE_INVESTING",
+  "entryPage": "index.html",
+  "supportedPlatforms": ["phizchat", "telegram", "whatsapp", "web"],
+  "ui": {
+    "theme": "dark",
+    "backgroundColor": "#080b12",
+    "navigationBarBackgroundColor": "#080b12",
+    "navigationBarTextStyle": "white",
+    "orientation": "portrait"
+  },
+  "permissions": [
+    "pz.requestPayment",
+    "pz.shareAppMessage",
+    "pz.getStorage",
+    "pz.setStorage",
+    "pz.vibrateShort",
+    "pz.openUrl"
+  ],
+  "network": {
+    "requestDomains": [
+      "https://pncp.gov.br",
+      "https://venda-imoveis.caixa.gov.br",
+      "https://sistema.leilao.receita.fazenda.gov.br"
+    ],
+    "externalRedirectDomains": [
+      "https://buy.stripe.com",
+      "https://pncp.gov.br",
+      "https://venda-imoveis.caixa.gov.br",
+      "https://leilaonaweb.receita.fazenda.gov.br"
+    ]
+  },
+  "monetization": {
+    "provider": "PhizPay",
+    "currency": "BRL",
+    "plans": [
+      {
+        "sku": "RADAR_ESSENCIAL_BRL49",
+        "title": "Radar Essencial 07h00 (PNCP + Imóveis Caixa)",
+        "price": 49.0,
+        "interval": "monthly"
+      },
+      {
+        "sku": "RADAR_ALL_ACCESS_BRL97",
+        "title": "Radar All-Access 07h00 (10 Feeds + Precatórios)",
+        "price": 97.0,
+        "interval": "monthly"
+      }
+    ]
+  },
+  "developer": {
+    "name": "Ricardo Vieira Forge Cloud",
+    "email": "souza@usa.com",
+    "pixKey": "souza@usa.com"
+  }
+}

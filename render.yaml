@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: superapp-miniapps-factory
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: "node --version"
+    startCommand: "node backend/server.js"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "8899"
+      - key: NFE_API_BASE_URL
+        value: "https://sefaz-ai-nfe-api.onrender.com"
+      - key: PIX_KEY
+        value: "souza@usa.com"
+      - key: PIX_MERCHANT_NAME
+        value: "RICARDO VIEIRA FORGE"
+      - key: PIX_MERCHANT_CITY
+        value: "SAQUAREMA"
+      - key: STRIPE_STARTER_LINK
+        value: "https://buy.stripe.com/8x214pgMF3lU3tWcEr9MY00"
+      - key: STRIPE_PRO_LINK
+        value: "https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01"
+      - key: STRIPE_SCALE_LINK
+        value: "https://buy.stripe.com/fZuaEZ7c55u28Og33R9MY02"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: DISCORD_PUBLIC_KEY
+        sync: false
+      - key: DISCORD_APPLICATION_ID
+        sync: false
+      - key: PHIZPAY_MERCHANT_ID
+        sync: false
+      - key: PHIZPAY_WEBHOOK_SECRET
+        sync: false
+      - key: APIFY_API_TOKEN
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false

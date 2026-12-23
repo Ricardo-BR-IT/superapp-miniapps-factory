@@ -1,0 +1,52 @@
+{
+  "manifestVersion": "2.0",
+  "appId": "com.ricardovieira.aispy.apify",
+  "slug": "ai-spy-apify",
+  "name": "AI Web-to-Markdown, Lead & Price Spy",
+  "shortName": "AI Web Spy",
+  "version": "1.0.0",
+  "description": "Execute todos os 15 Apify Actors monetizados (ricardo_dev/*) com 1 URL: RAG Markdown Crawler, SaaS Pricing Monitor, B2B Leads, Shopify Spy, SEC EDGAR, GDPR Audit e MCP Discoverer.",
+  "category": "DEVELOPER_AI_TOOLS",
+  "entryPage": "index.html",
+  "supportedPlatforms": ["phizchat", "telegram", "discord", "whatsapp", "web"],
+  "ui": {
+    "theme": "dark",
+    "backgroundColor": "#070812",
+    "navigationBarBackgroundColor": "#070812",
+    "navigationBarTextStyle": "white",
+    "orientation": "portrait"
+  },
+  "permissions": [
+    "pz.requestPayment",
+    "pz.shareAppMessage",
+    "pz.getStorage",
+    "pz.setStorage",
+    "pz.vibrateShort",
+    "pz.openUrl"
+  ],
+  "network": {
+    "requestDomains": [
+      "https://api.apify.com",
+      "https://apify.com"
+    ],
+    "externalRedirectDomains": [
+      "https://apify.com",
+      "https://buy.stripe.com"
+    ]
+  },
+  "monetization": {
+    "provider": "PhizPay",
+    "currency": "BRL",
+    "creditPacks": [
+      { "sku": "AISPY_CREDITS_120", "title": "120 Créditos AI Spy", "priceBRL": 12.9 },
+      { "sku": "AISPY_CREDITS_700", "title": "700 Créditos AI Spy (+16% bônus)", "priceBRL": 49.9 },
+      { "sku": "AISPY_CREDITS_3200", "title": "3.200 Créditos Agency", "priceBRL": 169.0 }
+    ]
+  },
+  "developer": {
+    "name": "Ricardo Vieira Forge Cloud",
+    "apifyUsername": "ricardo_dev",
+    "email": "souza@usa.com",
+    "pixKey": "souza@usa.com"
+  }
+}

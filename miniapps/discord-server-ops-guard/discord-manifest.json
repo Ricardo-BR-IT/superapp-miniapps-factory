@@ -1,0 +1,120 @@
+{
+  "manifest_version": 1,
+  "name": "Discord Server Ops & AI Guard",
+  "short_name": "OpsGuard",
+  "description": "Embedded Activity & Slash-Command Bot for real-time PII/Secret Leak Shielding, SHA-256 DecisionVault polls, EscalateBridge SLA triage, and SOC2 AccessGate role approvals.",
+  "activity": {
+    "entry_point": "index.html",
+    "embedded_sdk_compatibility": "@discord/embedded-app-sdk >= 1.5.0",
+    "supported_platforms": ["desktop", "ios", "android", "web"],
+    "orientation_lock_state": "UNLOCKED",
+    "url_mappings": [
+      { "prefix": "/", "target": "miniapps.superappfactory.br/discord-server-ops-guard" },
+      { "prefix": "/api", "target": "opsguard-bot.superappfactory.br" }
+    ]
+  },
+  "bot": {
+    "interactions_endpoint_url": "https://opsguard-bot.superappfactory.br/interactions",
+    "runtime": "nodejs >= 18 (zero external npm dependencies)",
+    "entry_file": "bot/index.js",
+    "slash_commands": [
+      {
+        "name": "shield",
+        "description": "Scan & redact Credit Cards (Luhn), CPF, AWS/OpenAI/Stripe/GitHub/Discord secrets",
+        "options": [
+          { "type": 3, "name": "text", "description": "Payload or snippet to inspect", "required": true }
+        ]
+      },
+      {
+        "name": "decision",
+        "description": "DecisionVault — interactive polls & SHA-256 auditable decision log",
+        "options": [
+          {
+            "type": 1,
+            "name": "create",
+            "description": "Create a new auditable decision poll",
+            "options": [
+              { "type": 3, "name": "title", "description": "Decision title", "required": true },
+              { "type": 3, "name": "options", "description": "Comma-separated choices", "required": false }
+            ]
+          },
+          {
+            "type": 1,
+            "name": "vote",
+            "description": "Cast a vote on an open decision",
+            "options": [
+              { "type": 3, "name": "id", "description": "Decision ID (e.g., DEC-0001)", "required": true },
+              { "type": 4, "name": "option", "description": "Option index (0-based)", "required": true }
+            ]
+          },
+          {
+            "type": 1,
+            "name": "lock",
+            "description": "Finalize decision and compute SHA-256 audit seal",
+            "options": [
+              { "type": 3, "name": "id", "description": "Decision ID", "required": true }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "escalate",
+        "description": "EscalateBridge — route support/incident ticket with P0-P3 SLA",
+        "options": [
+          { "type": 3, "name": "severity", "description": "P0 | P1 | P2 | P3", "required": true },
+          { "type": 3, "name": "summary", "description": "Incident summary", "required": true }
+        ]
+      },
+      {
+        "name": "access",
+        "description": "AccessGate — SOC2 dual-approval just-in-time role elevation",
+        "options": [
+          {
+            "type": 1,
+            "name": "request",
+            "description": "Request temporary elevated Discord role",
+            "options": [
+              { "type": 3, "name": "role", "description": "Role name (e.g. Production-Admin)", "required": true },
+              { "type": 3, "name": "reason", "description": "Audit justification", "required": true }
+            ]
+          },
+          {
+            "type": 1,
+            "name": "approve",
+            "description": "Approve a pending role elevation request",
+            "options": [
+              { "type": 3, "name": "id", "description": "Access request ID (e.g. ACC-0001)", "required": true }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "ops",
+        "description": "View & subscribe to Discord Server Ops & AI Guard Premium plans"
+      }
+    ]
+  },
+  "monetization": {
+    "provider": "Discord Premium App Subscriptions",
+    "currency": "USD",
+    "developer_revenue_share_pct": 85,
+    "skus": [
+      {
+        "sku_code": "sku_pro_server_999",
+        "type": 5,
+        "name": "Pro Server",
+        "price_usd": 9.99,
+        "developer_net_usd": 8.49,
+        "interval": "monthly"
+      },
+      {
+        "sku_code": "sku_enterprise_server_2999",
+        "type": 5,
+        "name": "Enterprise Server",
+        "price_usd": 29.99,
+        "developer_net_usd": 25.49,
+        "interval": "monthly"
+      }
+    ]
+  }
+}

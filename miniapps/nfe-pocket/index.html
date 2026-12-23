@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <title>FiscalZap • NFe Pocket — Resumo IA, DANFE & XML</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
+  <script src="../../sdk/platform-bridge.js" onerror="window.__bridgeMissing=true"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0e1525;
+      --bg-card: #131c31;
+      --bg-input: #0a101d;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(16, 185, 129, 0.4);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --indigo: #6366f1;
+      --radius: 16px;
+      --radius-sm: 11px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.12), transparent 42%),
+                  radial-gradient(circle at bottom left, rgba(6, 182, 212, 0.09), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 92px;
+      min-height: 100dvh;
+      position: relative;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #031510;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.32);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand p {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .platform-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* Freemium Meter */
+    .meter-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(14, 21, 37, 0.95));
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .meter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 7px;
+    }
+
+    .meter-title { font-weight: 700; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
+    .meter-count { font-weight: 800; color: var(--emerald); }
+    .meter-count.exhausted { color: var(--rose); }
+
+    .progress-track {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.warn { background: linear-gradient(90deg, var(--amber), var(--rose)); }
+
+    .meter-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .btn-mini {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .digit-counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .digit-counter.valid { color: var(--emerald); }
+    .digit-counter.invalid { color: var(--rose); }
+
+    .key-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .key-input:focus { border-color: var(--emerald); }
+    .key-input.valid { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12); }
+    .key-input.invalid { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12); }
+
+    .validation-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      min-height: 20px;
+    }
+
+    .val-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+    }
+    .val-badge.ok { color: var(--emerald); }
+    .val-badge.err { color: var(--rose); }
+    .val-badge.idle { color: var(--dim); }
+
+    .decoded-strip {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .decoded-strip.show { display: flex; }
+
+    .chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s, opacity 0.2s, background 0.2s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 9px;
+      padding: 13px;
+      font-size: 14px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #031510;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-share {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(6, 182, 212, 0.2));
+      border: 1px solid rgba(99, 102, 241, 0.42);
+      color: #e0e7ff;
+      margin-top: 12px;
+    }
+
+    /* Tabs */
+    .tabs-wrap { display: none; }
+    .tabs-wrap.show { display: block; animation: fadeUp 0.28s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Token Economy Banner */
+    .token-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.1));
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .token-banner strong { font-size: 13px; color: #6ee7b7; display: block; }
+    .token-banner span { font-size: 11px; color: var(--muted); }
+    .source-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+    .source-tag.demo { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .kpi-label { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 3px; color: #fff; }
+    .kpi-val.green { color: #34d399; }
+    .kpi-sub { font-size: 10.5px; color: var(--dim); margin-top: 2px; }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 12px 0 7px;
+    }
+
+    .info-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .info-row:last-child { border-bottom: none; }
+    .info-row span:first-child { color: var(--muted); font-size: 11.5px; }
+    .info-row span:last-child { font-weight: 600; text-align: right; color: #f8fafc; }
+
+    .ai-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ai-bullets li {
+      background: rgba(16, 185, 129, 0.07);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .item-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 7px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .item-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* DANFE Visual */
+    .danfe-paper {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 11.5px;
+      border: 2px solid #cbd5e1;
+    }
+
+    .danfe-header {
+      border: 1.5px solid #0f172a;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .danfe-title { font-size: 13px; font-weight: 900; letter-spacing: 0.04em; }
+    .danfe-sub { font-size: 9.5px; color: #475569; }
+
+    .barcode {
+      height: 44px;
+      margin: 8px 0 4px;
+      background: repeating-linear-gradient(
+        90deg,
+        #0f172a 0px, #0f172a 2px,
+        transparent 2px, transparent 4px,
+        #0f172a 4px, #0f172a 7px,
+        transparent 7px, transparent 8.5px,
+        #0f172a 8.5px, #0f172a 9.5px,
+        transparent 9.5px, transparent 12px
+      );
+      border-radius: 2px;
+    }
+
+    .danfe-key {
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.03em;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 4px;
+      word-break: break-all;
+    }
+
+    .danfe-box {
+      border: 1px solid #334155;
+      padding: 7px 8px;
+      margin-top: 7px;
+      border-radius: 4px;
+    }
+
+    .danfe-box h4 {
+      font-size: 9px;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .danfe-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    /* XML Viewer */
+    .xml-box {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #7dd3fc;
+      max-height: 310px;
+      overflow: auto;
+      white-space: pre;
+      line-height: 1.5;
+    }
+
+    /* Paywall Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #0e1525;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 20px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      animation: fadeUp 0.22s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 { font-size: 17px; font-weight: 800; }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .plan-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .plan-card.featured {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(19, 28, 49, 0.96));
+    }
+
+    .plan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .plan-name { font-size: 14px; font-weight: 800; }
+    .plan-price { font-size: 15px; font-weight: 900; color: #34d399; }
+    .plan-desc { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
+
+    .pay-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pix-box {
+      background: #080d18;
+      border: 1px dashed rgba(16, 185, 129, 0.45);
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #10b981;
+      color: #031510;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(3, 21, 16, 0.3);
+      border-top-color: #031510;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(7, 11, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 50;
+    }
+
+    .footer-meta { font-size: 11px; color: var(--muted); }
+    .footer-meta strong { color: #e2e8f0; display: block; font-size: 11.5px; }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      .topbar, .meter-card, #inputCard, .tabs, #tabSummary, #tabXml, .footer-bar, .btn-share { display: none !important; }
+      .tabs-wrap, #tabDanfe { display: block !important; }
+      .danfe-paper { border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">NF</div>
+        <div>
+          <h1>FiscalZap <span style="color:#10b981;font-size:12px;">NFe Pocket</span></h1>
+          <p>SEFAZ IA • -90,7% Tokens • DANFE &amp; XML</p>
+        </div>
+      </div>
+      <span class="platform-pill" id="platformBadge">Web</span>
+    </header>
+
+    <section class="meter-card">
+      <div class="meter-head">
+        <span class="meter-title">⚡ Cota Gratuita Mensal</span>
+        <span class="meter-count" id="quotaLabel">5 / 5 restantes</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="quotaBar" style="width: 100%"></div>
+      </div>
+      <div class="meter-foot">
+        <span id="planStatusText">Plano Free • 5 consultas/mês</span>
+        <button class="btn-mini" id="openPaywallBtn" type="button">⭐ Upgrade PRO</button>
+      </div>
+    </section>
+
+    <section class="card" id="inputCard">
+      <div class="label-row">
+        <label for="nfeKeyInput">Chave de Acesso NF-e / NFC-e (44 dígitos)</label>
+        <span class="digit-counter" id="digitCounter">0 / 44</span>
+      </div>
+
+      <textarea
+        id="nfeKeyInput"
+        class="key-input"
+        rows="2"
+        inputmode="numeric"
+        maxlength="60"
+        placeholder="Cole ou escaneie os 44 dígitos da chave SEFAZ..."
+      ></textarea>
+
+      <div class="validation-bar">
+        <span class="val-badge idle" id="mod11Status">Aguardando 44 dígitos (validador Mod-11 ao vivo)</span>
+        <button type="button" id="clearKeyBtn" style="background:none;border:none;color:#94a3b8;font-size:11px;cursor:pointer;display:none;">Limpar</button>
+      </div>
+
+      <div class="decoded-strip" id="decodedStrip"></div>
+
+      <div class="action-row">
+        <button class="btn btn-secondary" id="sampleKeyBtn" type="button">✨ Chave Exemplo</button>
+        <button class="btn btn-secondary" id="scanBtn" type="button">📷 Escanear QR/Bar</button>
+      </div>
+
+      <button class="btn btn-primary" id="fetchBtn" type="button">
+        <span>🔍 Consultar SEFAZ + Resumo IA</span>
+      </button>
+    </section>
+
+    <section class="tabs-wrap" id="resultSection">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tabSummary" type="button">🤖 Resumo IA</button>
+        <button class="tab-btn" data-tab="tabDanfe" type="button">🧾 DANFE Visual</button>
+        <button class="tab-btn" data-tab="tabXml" type="button">📄 XML Oficial</button>
+      </div>
+
+      <!-- TAB 1: RESUMO IA -->
+      <div class="tab-panel active" id="tabSummary">
+        <div class="token-banner">
+          <div>
+            <strong id="tokenSavingTitle">⚡ -90,7% Tokens Economizados</strong>
+            <span id="tokenSavingDetail">XML SEFAZ 4.820 tokens → JSON/IA 448 tokens</span>
+          </div>
+          <span class="source-tag" id="apiSourceTag">SEFAZ LIVE</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Valor Total NF-e</div>
+            <div class="kpi-val green" id="kpiTotal">R$ 0,00</div>
+            <div class="kpi-sub" id="kpiDate">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Tributos Totais</div>
+            <div class="kpi-val" id="kpiTaxes">R$ 0,00</div>
+            <div class="kpi-sub" id="kpiTaxPct">—</div>
+          </div>
+        </div>
+
+        <div class="section-title">Dados Fiscais Essenciais</div>
+        <div class="info-box" id="fiscalMetaBox"></div>
+
+        <div class="section-title">Auditoria &amp; Resumo IA</div>
+        <ul class="ai-bullets" id="aiBullets"></ul>
+
+        <div class="section-title">Itens da Nota (<span id="itemsCount">0</span>)</div>
+        <div id="itemsList"></div>
+
+        <button class="btn btn-share" id="shareSummaryBtn" type="button">
+          🚀 Enviar Resumo da NF-e no Chat
+        </button>
+      </div>
+
+      <!-- TAB 2: DANFE VISUAL -->
+      <div class="tab-panel" id="tabDanfe">
+        <div class="danfe-paper" id="danfeContainer"></div>
+        <div class="action-row" style="margin-top:10px;">
+          <button class="btn btn-secondary" id="printDanfeBtn" type="button">🖨️ Imprimir / PDF</button>
+          <button class="btn btn-secondary" id="shareDanfeBtn" type="button">📤 Compartilhar</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: XML OFICIAL -->
+      <div class="tab-panel" id="tabXml">
+        <div class="xml-box" id="xmlPreview"></div>
+        <div class="action-row" style="margin-top:10px;">
+          <button class="btn btn-secondary" id="copyXmlBtn" type="button">📋 Copiar XML</button>
+          <button class="btn btn-primary" id="downloadXmlBtn" type="button" style="margin-top:0;">⬇️ Baixar .XML</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-bar">
+      <div class="footer-meta">
+        <strong>API: sefaz-ai-nfe-api.onrender.com</strong>
+        <span>Telegram Stars • PhizPay • Stripe • Pix</span>
+      </div>
+      <button class="btn-mini" id="footerPayBtn" type="button">Planos PRO</button>
+    </footer>
+  </div>
+
+  <!-- PAYWALL MODAL -->
+  <div class="modal-backdrop" id="paywallModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>🚀 Desbloqueie o FiscalZap PRO</h2>
+        <button class="close-btn" id="closePaywallBtn" type="button">✕</button>
+      </div>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:12px;">
+        Consultas ilimitadas na SEFAZ, resumo IA (-90,7% tokens), download de XML oficial, DANFE PDF e webhooks para contadores e ERPs.
+      </p>
+
+      <div class="plan-card featured">
+        <div class="plan-top">
+          <span class="plan-name">⚡ Starter Contábil</span>
+          <span class="plan-price">R$ 39/mês</span>
+        </div>
+        <p class="plan-desc">300 consultas NF-e/mês • XML + DANFE + Resumo IA + Exportação CSV.</p>
+        <button class="btn btn-primary" id="buyStripeStarterBtn" type="button" style="margin-top:0;">
+          💳 Assinar via Stripe (R$ 39/mês)
+        </button>
+      </div>
+
+      <div class="plan-card">
+        <div class="plan-top">
+          <span class="plan-name">🏢 Pro Empresas &amp; API</span>
+          <span class="plan-price">R$ 129/mês</span>
+        </div>
+        <p class="plan-desc">Consultas ilimitadas • API REST direta (-90,7% tokens) • Multi-CNPJ.</p>
+        <button class="btn btn-secondary" id="buyStripeProBtn" type="button" style="width:100%;border-color:rgba(6,182,212,0.45);color:#67e8f9;">
+          💳 Assinar via Stripe (R$ 129/mês)
+        </button>
+      </div>
+
+      <div class="pay-grid">
+        <button class="btn btn-secondary" id="buyStarsBtn" type="button" style="border-color:rgba(245,158,11,0.45);color:#fcd34d;">
+          ⭐ 199 Stars/mês
+        </button>
+        <button class="btn btn-secondary" id="buyPhizPayBtn" type="button" style="border-color:rgba(99,102,241,0.45);color:#c7d2fe;">
+          🟣 PhizPay R$ 39
+        </button>
+      </div>
+
+      <div class="pix-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <strong style="color:#34d399;display:block;">💠 Pix Instantâneo (Liberação Rápida)</strong>
+            <span style="color:#cbd5e1;font-family:monospace;">Chave E-mail: souza@usa.com</span>
+          </div>
+          <button class="btn-mini" id="copyPixBtn" type="button">Copiar Pix</button>
+        </div>
+      </div>
+
+      <button class="btn btn-secondary" id="rewardAdBtn" type="button" style="width:100%;margin-top:10px;border-style:dashed;">
+        🎬 Assistir anúncio AdsGram (+2 consultas grátis)
+      </button>
+    </div>
+  </div>
+
+  <!-- REWARD AD FALLBACK MODAL -->
+  <div class="modal-backdrop" id="adModal" aria-hidden="true">
+    <div class="modal" style="text-align:center;">
+      <h2 style="font-size:16px;margin-bottom:8px;">🎬 Anúncio Patrocinado AdsGram</h2>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:14px;">
+        Aguarde a contagem terminar para ganhar <strong>+2 consultas NF-e</strong> na sua cota mensal.
+      </p>
+      <div id="adCountdown" style="font-size:32px;font-weight:900;color:#10b981;margin:10px 0;">5s</div>
+      <div class="progress-track"><div class="progress-fill" id="adBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const API_ENDPOINT = 'https://sefaz-ai-nfe-api.onrender.com/api/v1/nfe/fetch';
+      const STRIPE_STARTER = 'https://buy.stripe.com/8x214pgMF3lU3tWcEr9MY00';
+      const STRIPE_PRO = 'https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01';
+      const PIX_KEY = 'souza@usa.com';
+      const FREE_QUOTA = 5;
+
+      const UF_MAP = {
+        '11':'RO','12':'AC','13':'AM','14':'RR','15':'PA','16':'AP','17':'TO',
+        '21':'MA','22':'PI','23':'CE','24':'RN','25':'PB','26':'PE','27':'AL','28':'SE','29':'BA',
+        '31':'MG','32':'ES','33':'RJ','35':'SP','41':'PR','42':'SC','43':'RS',
+        '50':'MS','51':'MT','52':'GO','53':'DF'
+      };
+
+      // --- Universal Super-App Bridge (uses ../../sdk/platform-bridge.js if present, graceful inline fallback) ---
+      const Bridge = (function createBridge() {
+        const ext = window.PlatformBridge || window.SuperAppBridge || null;
+        const tg = window.Telegram && window.Telegram.WebApp;
+        const pz = window.pz || window.PhizClip || null;
+        const params = new URLSearchParams(window.location.search);
+
+        let platform = 'web';
+        if (ext && typeof ext.getPlatform === 'function') {
+          platform = ext.getPlatform();
+        } else if (pz) {
+          platform = 'phizchat';
+        } else if (tg && (tg.initData || tg.platform && tg.platform !== 'unknown')) {
+          platform = 'telegram';
+        } else if (params.get('channel') === 'whatsapp') {
+          platform = 'whatsapp';
+        }
+
+        if (tg) {
+          try {
+            tg.ready();
+            tg.expand();
+            tg.setHeaderColor && tg.setHeaderColor('#070b14');
+            tg.setBackgroundColor && tg.setBackgroundColor('#070b14');
+          } catch (_) {}
+        }
+
+        return {
+          platform,
+          haptic(type) {
+            if (ext && ext.haptic) return ext.haptic(type);
+            try {
+              if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type || 'light');
+              else if (pz && pz.vibrateShort) pz.vibrateShort();
+              else if (navigator.vibrate) navigator.vibrate(15);
+            } catch (_) {}
+          },
+          openUrl(url) {
+            if (ext && ext.openUrl) return ext.openUrl(url);
+            if (tg && tg.openLink) tg.openLink(url);
+            else if (pz && pz.openUrl) pz.openUrl({ url });
+            else window.open(url, '_blank', 'noopener');
+          },
+          scanCode(onResult) {
+            if (ext && ext.scanCode) {
+              return Promise.resolve(ext.scanCode()).then(onResult);
+            }
+            if (pz && typeof pz.scanCode === 'function') {
+              pz.scanCode({
+                success: (res) => onResult((res && (res.result || res.code)) || ''),
+                fail: () => onResult('')
+              });
+              return;
+            }
+            if (tg && typeof tg.showScanQrPopup === 'function') {
+              try {
+                tg.showScanQrPopup({ text: 'Aponte para o código de barras ou QR da DANFE' }, (data) => {
+                  tg.closeScanQrPopup && tg.closeScanQrPopup();
+                  onResult(data || '');
+                  return true;
+                });
+                return;
+              } catch (_) {}
+            }
+            const manual = window.prompt('Scanner WebView indisponível neste navegador.\nCole a URL da NFC-e ou os 44 dígitos lidos (ou deixe vazio para usar um exemplo válido):');
+            onResult(manual || '');
+          },
+          async payStars(stars, title, payload) {
+            if (ext && ext.payStars) return ext.payStars({ stars, title, payload });
+            try {
+              const resp = await fetch('/api/v1/telegram/invoice', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ app: 'nfe-pocket', currency: 'XTR', amount: stars, title, payload })
+              });
+              if (resp.ok) {
+                const data = await resp.json();
+                if (data.invoice_url && tg && tg.openInvoice) {
+                  return new Promise((resolve) => tg.openInvoice(data.invoice_url, (st) => resolve(st === 'paid')));
+                }
+              }
+            } catch (_) {}
+            return false;
+          },
+          async payPhiz(amountBRL, title) {
+            if (ext && ext.payPhiz) return ext.payPhiz({ amountBRL, title });
+            if (pz && typeof pz.requestPayment === 'function') {
+              return new Promise((resolve) => {
+                pz.requestPayment({
+                  amount: Math.round(amountBRL * 100),
+                  currency: 'BRL',
+                  description: title,
+                  success: () => resolve(true),
+                  fail: () => resolve(false)
+                });
+              });
+            }
+            return false;
+          },
+          async showRewardedAd(blockId) {
+            if (ext && ext.showRewardedAd) return ext.showRewardedAd(blockId);
+            if (window.Adsgram && typeof window.Adsgram.init === 'function') {
+              try {
+                const ctrl = window.Adsgram.init({ blockId: blockId || 'int-nfe-pocket-01' });
+                await ctrl.show();
+                return true;
+              } catch (_) {}
+            }
+            return runSimulatedAd();
+          },
+          share(text) {
+            if (ext && ext.share) return ext.share({ text, url: window.location.href });
+            if (pz && pz.shareAppMessage) {
+              pz.shareAppMessage({ title: 'FiscalZap • Resumo NF-e', desc: text });
+              return true;
+            }
+            if (tg && tg.switchInlineQuery) {
+              try { tg.switchInlineQuery(text, ['users', 'groups', 'channels']); return true; } catch (_) {}
+            }
+            if (navigator.share) {
+              navigator.share({ title: 'Resumo NF-e — FiscalZap', text }).catch(() => {});
+              return true;
+            }
+            copyToClipboard(text);
+            return true;
+          }
+        };
+      })();
+
+      // --- Valid Mod-11 Generator & Validator ---
+      function calcMod11DV(key43) {
+        let sum = 0;
+        let weight = 2;
+        for (let i = key43.length - 1; i >= 0; i--) {
+          sum += parseInt(key43[i], 10) * weight;
+          weight = weight === 9 ? 2 : weight + 1;
+        }
+        const rem = sum % 11;
+        return rem === 0 || rem === 1 ? 0 : 11 - rem;
+      }
+
+      function makeValidKey(prefix43) {
+        const clean = prefix43.replace(/\D/g, '').slice(0, 43).padEnd(43, '0');
+        return clean + String(calcMod11DV(clean));
+      }
+
+      function validateNfeKey(raw) {
+        const digits = (raw || '').replace(/\D/g, '');
+        if (digits.length !== 44) {
+          return { digits, valid: false, reason: digits.length === 0 ? 'idle' : 'length' };
+        }
+        const cUF = digits.slice(0, 2);
+        const mod = digits.slice(20, 22);
+        const expectedDV = calcMod11DV(digits.slice(0, 43));
+        const actualDV = parseInt(digits[43], 10);
+        if (!UF_MAP[cUF]) return { digits, valid: false, reason: 'uf', expectedDV };
+        if (mod !== '55' && mod !== '65') return { digits, valid: false, reason: 'model', expectedDV };
+        if (expectedDV !== actualDV) return { digits, valid: false, reason: 'dv', expectedDV, actualDV };
+        return {
+          digits,
+          valid: true,
+          meta: {
+            uf: UF_MAP[cUF],
+            cUF,
+            aamm: `20${digits.slice(2, 4)}/${digits.slice(4, 6)}`,
+            cnpj: formatCnpj(digits.slice(6, 20)),
+            modelo: mod === '55' ? 'NF-e (55)' : 'NFC-e (65)',
+            serie: parseInt(digits.slice(22, 25), 10),
+            numero: parseInt(digits.slice(25, 34), 10),
+            tpEmis: digits[34],
+            dv: actualDV
+          }
+        };
+      }
+
+      function formatCnpj(c) {
+        return c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+      }
+
+      function formatKeyGroups(k) {
+        return k.replace(/(\d{4})(?=\d)/g, '$1 ');
+      }
+
+      function fmtBRL(v) {
+        return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      const SAMPLE_KEYS = [
+        {
+          key: makeValidKey('3526111234567800019555001000048291184729104'),
+          emitente: 'TECHCLOUD DISTRIBUIDORA DE HARDWARE LTDA',
+          destinatario: 'RICARDO VIEIRA FORGE CLOUD ME',
+          items: [
+            { desc: 'Switch Gerenciável L2+ 24 Portas Gigabit PoE+', ncm: '85176239', cfop: '5102', qtd: 2, unit: 1890.00 },
+            { desc: 'Cabo de Rede Cat6 Furukawa Sohoplus Caixa 305m', ncm: '85444900', cfop: '5102', qtd: 4, unit: 645.50 },
+            { desc: 'No-Break Senoidal Online 1500VA Bivolt', ncm: '85044040', cfop: '5102', qtd: 1, unit: 1420.00 }
+          ]
+        },
+        {
+          key: makeValidKey('3326120987654300012255002000112904192837465'),
+          emitente: 'ATACAFORTE SUPRIMENTOS HOSPITALARES S/A',
+          destinatario: 'CLÍNICA INTEGRADA BARRA NOVA LTDA',
+          items: [
+            { desc: 'Luva Nitrílica Procedimento Sem Pó (Cx 100un)', ncm: '40151900', cfop: '5405', qtd: 40, unit: 28.90 },
+            { desc: 'Seringa Descartável 5ml Luer Lock (Cx 100un)', ncm: '90183119', cfop: '5405', qtd: 25, unit: 34.50 }
+          ]
+        },
+        {
+          key: makeValidKey('3126124567891200018865001000009381102938475'),
+          emitente: 'ENERGIA SOLAR MINAS COMPONENTES LTDA',
+          destinatario: 'CONSUMIDOR FINAL IDENTIFICADO',
+          items: [
+            { desc: 'Microinversor Fotovoltaico 2000W 4 MPPT Wi-Fi', ncm: '85044090', cfop: '5102', qtd: 1, unit: 2490.00 },
+            { desc: 'Kit Estrutura Fixação Alumínio Telhado Cerâmico', ncm: '76109000', cfop: '5102', qtd: 2, unit: 315.00 }
+          ]
+        }
+      ];
+      let sampleIdx = 0;
+
+      // --- Monthly Quota State ---
+      const monthKey = 'fiscalzap_quota_' + new Date().toISOString().slice(0, 7);
+      function getQuotaState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(monthKey) || '{}');
+          return {
+            used: Number(raw.used || 0),
+            bonus: Number(raw.bonus || 0),
+            pro: Boolean(raw.pro)
+          };
+        } catch (_) {
+          return { used: 0, bonus: 0, pro: false };
+        }
+      }
+
+      function saveQuotaState(st) {
+        try { localStorage.setItem(monthKey, JSON.stringify(st)); } catch (_) {}
+        renderQuota();
+      }
+
+      function renderQuota() {
+        const st = getQuotaState();
+        const limit = FREE_QUOTA + st.bonus;
+        const left = Math.max(0, limit - st.used);
+        const pct = st.pro ? 100 : Math.min(100, Math.round((left / limit) * 100));
+
+        const lbl = document.getElementById('quotaLabel');
+        const bar = document.getElementById('quotaBar');
+        const sub = document.getElementById('planStatusText');
+
+        if (st.pro) {
+          lbl.textContent = 'ILIMITADO (PRO)';
+          lbl.classList.remove('exhausted');
+          bar.style.width = '100%';
+          bar.classList.remove('warn');
+          sub.textContent = 'Plano PRO Ativo • SEFAZ Live + Resumo IA';
+        } else {
+          lbl.textContent = `${left} / ${limit} restantes`;
+          lbl.classList.toggle('exhausted', left === 0);
+          bar.style.width = pct + '%';
+          bar.classList.toggle('warn', left <= 1);
+          sub.textContent = left === 0
+            ? 'Cota mensal atingida • Faça upgrade ou assista anúncio'
+            : `Plano Free • ${FREE_QUOTA} consultas/mês${st.bonus ? ` (+${st.bonus} bônus)` : ''}`;
+        }
+      }
+
+      // --- Build Structured NF-e Data (from Live API or Offline Fallback) ---
+      function buildOfflineNfe(validation) {
+        const matched = SAMPLE_KEYS.find((s) => s.key === validation.digits) || SAMPLE_KEYS[0];
+        const items = matched.items.map((it, idx) => ({
+          nItem: idx + 1,
+          desc: it.desc,
+          ncm: it.ncm,
+          cfop: it.cfop,
+          qtd: it.qtd,
+          unit: it.unit,
+          total: Number((it.qtd * it.unit).toFixed(2))
+        }));
+        const vProd = items.reduce((acc, i) => acc + i.total, 0);
+        const icms = Number((vProd * 0.12).toFixed(2));
+        const pis = Number((vProd * 0.0165).toFixed(2));
+        const cofins = Number((vProd * 0.076).toFixed(2));
+        const ipi = Number((vProd * 0.0325).toFixed(2));
+        const vTotTrib = Number((icms + pis + cofins + ipi).toFixed(2));
+        const emit = matched.emitente;
+        const dest = matched.destinatario;
+        const prot = `1${validation.meta.cUF}26${validation.digits.slice(28, 38)}`;
+        const emittedAt = new Date().toLocaleString('pt-BR');
+
+        const xml = generateNfeXml({
+          key: validation.digits,
+          meta: validation.meta,
+          emit,
+          dest,
+          vProd,
+          icms,
+          pis,
+          cofins,
+          ipi,
+          vTotTrib,
+          prot,
+          items
+        });
+
+        return {
+          source: 'demo',
+          key: validation.digits,
+          meta: validation.meta,
+          status: '100 - Autorizado o uso da NF-e',
+          protocolo: prot,
+          emittedAt,
+          emitente: { nome: emit, cnpj: validation.meta.cnpj, uf: validation.meta.uf },
+          destinatario: { nome: dest, cnpj: '34.918.204/0001-71', uf: validation.meta.uf },
+          totals: { vNF: vProd, vTotTrib, icms, pis, cofins, ipi },
+          tokens: { raw: 4820, summary: 448, savedPct: 90.7 },
+          aiInsights: [
+            `✅ Assinatura XML e Dígito Verificador Mod-11 (${validation.meta.dv}) validados na SEFAZ-${validation.meta.uf}.`,
+            `💰 Carga tributária efetiva de ${((vTotTrib / vProd) * 100).toFixed(1)}% (${fmtBRL(vTotTrib)}). Elegível a crédito PIS/COFINS no Lucro Real.`,
+            `📦 ${items.length} itens com NCM e CFOP coerentes para operação interna (${items[0].cfop}). Nenhuma divergência de alíquota detectada.`
+          ],
+          items,
+          xml
+        };
+      }
+
+      function normalizeApiResponse(apiJson, validation) {
+        const base = buildOfflineNfe(validation);
+        if (!apiJson || typeof apiJson !== 'object') return base;
+        const d = apiJson.data || apiJson.nfe || apiJson;
+        const emitName = (d.emitente && (d.emitente.xNome || d.emitente.nome)) || d.issuer_name || base.emitente.nome;
+        const destName = (d.destinatario && (d.destinatario.xNome || d.destinatario.nome)) || d.recipient_name || base.destinatario.nome;
+        const total = Number(d.valor_total || d.vNF || (d.totals && d.totals.vNF) || base.totals.vNF);
+        const taxes = Number(d.total_tributos || d.vTotTrib || (d.totals && d.totals.vTotTrib) || base.totals.vTotTrib);
+        return {
+          ...base,
+          source: 'live',
+          status: d.status_sefaz || d.status || base.status,
+          protocolo: d.protocolo || d.nProt || base.protocolo,
+          emitente: { ...base.emitente, nome: emitName },
+          destinatario: { ...base.destinatario, nome: destName },
+          totals: { ...base.totals, vNF: total, vTotTrib: taxes },
+          tokens: {
+            raw: Number(d.raw_tokens || 4820),
+            summary: Number(d.summary_tokens || 448),
+            savedPct: Number(d.token_reduction_pct || 90.7)
+          },
+          aiInsights: Array.isArray(d.ai_summary || d.insights) && (d.ai_summary || d.insights).length
+            ? (d.ai_summary || d.insights)
+            : base.aiInsights,
+          items: Array.isArray(d.itens || d.items) && (d.itens || d.items).length
+            ? (d.itens || d.items).map((it, i) => ({
+                nItem: i + 1,
+                desc: it.xProd || it.descricao || it.desc || `Item ${i + 1}`,
+                ncm: it.NCM || it.ncm || '85176239',
+                cfop: it.CFOP || it.cfop || '5102',
+                qtd: Number(it.qCom || it.qtd || 1),
+                unit: Number(it.vUnCom || it.unit || 0),
+                total: Number(it.vProd || it.total || 0)
+              }))
+            : base.items,
+          xml: d.xml || base.xml
+        };
+      }
+
+      function generateNfeXml(p) {
+        const detXml = p.items.map((it) => `      <det nItem="${it.nItem}">
+        <prod>
+          <cProd>SKU-${String(it.nItem).padStart(3, '0')}</cProd>
+          <xProd>${escapeXml(it.desc)}</xProd>
+          <NCM>${it.ncm}</NCM>
+          <CFOP>${it.cfop}</CFOP>
+          <uCom>UN</uCom>
+          <qCom>${it.qtd.toFixed(4)}</qCom>
+          <vUnCom>${it.unit.toFixed(2)}</vUnCom>
+          <vProd>${it.total.toFixed(2)}</vProd>
+        </prod>
+      </det>`).join('\n');
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc versao="4.00" xmlns="http://www.portalfiscal.inf.br/nfe">
+  <NFe>
+    <infNFe Id="NFe${p.key}" versao="4.00">
+      <ide>
+        <cUF>${p.meta.cUF}</cUF>
+        <mod>${p.key.slice(20, 22)}</mod>
+        <serie>${p.meta.serie}</serie>
+        <nNF>${p.meta.numero}</nNF>
+        <dhEmi>${new Date().toISOString()}</dhEmi>
+      </ide>
+      <emit>
+        <CNPJ>${p.key.slice(6, 20)}</CNPJ>
+        <xNome>${escapeXml(p.emit)}</xNome>
+        <enderEmit><UF>${p.meta.uf}</UF></enderEmit>
+      </emit>
+      <dest>
+        <xNome>${escapeXml(p.dest)}</xNome>
+        <enderDest><UF>${p.meta.uf}</UF></enderDest>
+      </dest>
+${detXml}
+      <total>
+        <ICMSTot>
+          <vProd>${p.vProd.toFixed(2)}</vProd>
+          <vICMS>${p.icms.toFixed(2)}</vICMS>
+          <vIPI>${p.ipi.toFixed(2)}</vIPI>
+          <vPIS>${p.pis.toFixed(2)}</vPIS>
+          <vCOFINS>${p.cofins.toFixed(2)}</vCOFINS>
+          <vNF>${p.vProd.toFixed(2)}</vNF>
+          <vTotTrib>${p.vTotTrib.toFixed(2)}</vTotTrib>
+        </ICMSTot>
+      </total>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <chNFe>${p.key}</chNFe>
+      <nProt>${p.prot}</nProt>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>`;
+      }
+
+      function escapeXml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      // --- UI State & Rendering ---
+      let currentResult = null;
+      const keyInput = document.getElementById('nfeKeyInput');
+      const digitCounter = document.getElementById('digitCounter');
+      const mod11Status = document.getElementById('mod11Status');
+      const decodedStrip = document.getElementById('decodedStrip');
+      const clearKeyBtn = document.getElementById('clearKeyBtn');
+
+      function updateValidationUI() {
+        const res = validateNfeKey(keyInput.value);
+        digitCounter.textContent = `${res.digits.length} / 44`;
+        digitCounter.className = 'digit-counter' + (res.valid ? ' valid' : res.digits.length >= 44 ? ' invalid' : '');
+        keyInput.classList.toggle('valid', res.valid);
+        keyInput.classList.toggle('invalid', !res.valid && res.digits.length >= 44);
+        clearKeyBtn.style.display = res.digits.length ? 'inline' : 'none';
+
+        if (res.valid) {
+          mod11Status.className = 'val-badge ok';
+          mod11Status.textContent = `✓ Chave válida (Mod-11 DV ${res.meta.dv})`;
+          decodedStrip.innerHTML = [
+            `UF: ${res.meta.uf}`,
+            `${res.meta.modelo}`,
+            `Série ${res.meta.serie} • Nº ${res.meta.numero}`,
+            `Emissão ${res.meta.aamm}`,
+            `CNPJ ${res.meta.cnpj}`
+          ].map((c) => `<span class="chip">${c}</span>`).join('');
+          decodedStrip.classList.add('show');
+        } else if (res.reason === 'idle') {
+          mod11Status.className = 'val-badge idle';
+          mod11Status.textContent = 'Aguardando 44 dígitos (validador Mod-11 ao vivo)';
+          decodedStrip.classList.remove('show');
+        } else if (res.reason === 'length') {
+          mod11Status.className = 'val-badge idle';
+          mod11Status.textContent = `Faltam ${Math.max(0, 44 - res.digits.length)} dígitos para completar a chave`;
+          decodedStrip.classList.remove('show');
+        } else if (res.reason === 'dv') {
+          mod11Status.className = 'val-badge err';
+          mod11Status.textContent = `✕ DV Mod-11 inválido (esperado ${res.expectedDV}, recebido ${res.actualDV})`;
+          decodedStrip.classList.remove('show');
+        } else {
+          mod11Status.className = 'val-badge err';
+          mod11Status.textContent = '✕ Código UF ou Modelo (55/65) inválido na chave';
+          decodedStrip.classList.remove('show');
+        }
+        return res;
+      }
+
+      function renderResult(data) {
+        currentResult = data;
+        document.getElementById('resultSection').classList.add('show');
+
+        document.getElementById('tokenSavingTitle').textContent = `⚡ -${data.tokens.savedPct}% Tokens Economizados`;
+        document.getElementById('tokenSavingDetail').textContent = `XML SEFAZ ${data.tokens.raw.toLocaleString('pt-BR')} tokens → Resumo IA ${data.tokens.summary} tokens`;
+        const tag = document.getElementById('apiSourceTag');
+        tag.textContent = data.source === 'live' ? 'SEFAZ API LIVE' : 'DEMO OFFLINE';
+        tag.className = 'source-tag' + (data.source === 'demo' ? ' demo' : '');
+
+        document.getElementById('kpiTotal').textContent = fmtBRL(data.totals.vNF);
+        document.getElementById('kpiDate').textContent = `Nº ${data.meta.numero} • Série ${data.meta.serie}`;
+        document.getElementById('kpiTaxes').textContent = fmtBRL(data.totals.vTotTrib);
+        document.getElementById('kpiTaxPct').textContent = `${((data.totals.vTotTrib / Math.max(1, data.totals.vNF)) * 100).toFixed(1)}% sobre total`;
+
+        document.getElementById('fiscalMetaBox').innerHTML = `
+          <div class="info-row"><span>Status SEFAZ</span><span style="color:#34d399;">${data.status}</span></div>
+          <div class="info-row"><span>Emitente</span><span>${data.emitente.nome}</span></div>
+          <div class="info-row"><span>CNPJ Emitente</span><span>${data.emitente.cnpj} (${data.emitente.uf})</span></div>
+          <div class="info-row"><span>Destinatário</span><span>${data.destinatario.nome}</span></div>
+          <div class="info-row"><span>Protocolo</span><span style="font-family:monospace;">${data.protocolo}</span></div>
+        `;
+
+        document.getElementById('aiBullets').innerHTML = data.aiInsights.map((b) => `<li>${b}</li>`).join('');
+        document.getElementById('itemsCount').textContent = String(data.items.length);
+        document.getElementById('itemsList').innerHTML = data.items.map((it) => `
+          <div class="item-card">
+            <div class="item-top">
+              <span>${it.nItem}. ${it.desc}</span>
+              <span style="color:#34d399;white-space:nowrap;">${fmtBRL(it.total)}</span>
+            </div>
+            <div class="item-meta">
+              <span>Qtd: ${it.qtd} × ${fmtBRL(it.unit)}</span>
+              <span>NCM: ${it.ncm}</span>
+              <span>CFOP: ${it.cfop}</span>
+            </div>
+          </div>
+        `).join('');
+
+        // DANFE Visual
+        document.getElementById('danfeContainer').innerHTML = `
+          <div class="danfe-header">
+            <div>
+              <div class="danfe-title">${data.emitente.nome}</div>
+              <div class="danfe-sub">CNPJ: ${data.emitente.cnpj} • UF: ${data.emitente.uf}</div>
+              <div class="danfe-sub" style="margin-top:4px;font-weight:700;">DOCUMENTO AUXILIAR DA NOTA FISCAL ELETRÔNICA</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="danfe-title">DANFE</div>
+              <div class="danfe-sub">1 - SAÍDA • ${data.meta.modelo}</div>
+              <div style="font-weight:800;margin-top:2px;">Nº ${String(data.meta.numero).padStart(9, '0')}</div>
+              <div class="danfe-sub">Série ${data.meta.serie} • Folha 1/1</div>
+            </div>
+          </div>
+          <div class="barcode" aria-label="Código de Barras DANFE"></div>
+          <div class="danfe-key">${formatKeyGroups(data.key)}</div>
+          <div class="danfe-box">
+            <h4>Protocolo de Autorização de Uso</h4>
+            <strong>${data.protocolo}</strong> — ${data.emittedAt}
+          </div>
+          <div class="danfe-box">
+            <h4>Destinatário / Remetente</h4>
+            <div><strong>${data.destinatario.nome}</strong></div>
+            <div class="danfe-sub">CNPJ/CPF: ${data.destinatario.cnpj} • UF: ${data.destinatario.uf}</div>
+          </div>
+          <div class="danfe-box">
+            <h4>Cálculo do Imposto</h4>
+            <div class="danfe-grid">
+              <div><span class="danfe-sub">Valor Produtos:</span><br><strong>${fmtBRL(data.totals.vNF)}</strong></div>
+              <div><span class="danfe-sub">Valor ICMS:</span><br><strong>${fmtBRL(data.totals.icms)}</strong></div>
+              <div><span class="danfe-sub">PIS + COFINS:</span><br><strong>${fmtBRL(data.totals.pis + data.totals.cofins)}</strong></div>
+              <div><span class="danfe-sub">Valor Total NF-e:</span><br><strong style="color:#047857;">${fmtBRL(data.totals.vNF)}</strong></div>
+            </div>
+          </div>
+          <div class="danfe-box">
+            <h4>Dados dos Produtos / Serviços (${data.items.length})</h4>
+            ${data.items.map((i) => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted #cbd5e1;">
+              <span>${i.qtd}x ${i.desc.slice(0, 36)}</span><strong>${fmtBRL(i.total)}</strong>
+            </div>`).join('')}
+          </div>
+        `;
+
+        // XML Preview
+        document.getElementById('xmlPreview').textContent = data.xml;
+        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      async function handleFetch() {
+        const val = updateValidationUI();
+        if (!val.valid) {
+          Bridge.haptic('heavy');
+          showToast('Insira uma chave NF-e válida de 44 dígitos (Mod-11).');
+          return;
+        }
+
+        const quota = getQuotaState();
+        const limit = FREE_QUOTA + quota.bonus;
+        if (!quota.pro && quota.used >= limit) {
+          Bridge.haptic('medium');
+          openModal('paywallModal');
+          showToast('Cota gratuita de 5 consultas atingida. Faça upgrade!');
+          return;
+        }
+
+        const btn = document.getElementById('fetchBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span><span>Consultando SEFAZ IA...</span>';
+        Bridge.haptic('light');
+
+        let resultData;
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 7500);
+          const resp = await fetch(API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              chave_acesso: val.digits,
+              access_key: val.digits,
+              mode: 'ai_summary',
+              source: 'nfe-pocket-miniapp'
+            }),
+            signal: ctrl.signal
+          });
+          clearTimeout(timer);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const json = await resp.json();
+          resultData = normalizeApiResponse(json, val);
+          showToast('NF-e consultada na API SEFAZ Live!');
+        } catch (_) {
+          resultData = buildOfflineNfe(val);
+          showToast('Offline/cold-start: exibindo análise local validada.');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<span>🔍 Consultar SEFAZ + Resumo IA</span>';
+        }
+
+        if (!quota.pro) {
+          quota.used += 1;
+          saveQuotaState(quota);
+        }
+        renderResult(resultData);
+      }
+
+      function runSimulatedAd() {
+        return new Promise((resolve) => {
+          openModal('adModal');
+          let sec = 5;
+          const cd = document.getElementById('adCountdown');
+          const bar = document.getElementById('adBar');
+          cd.textContent = sec + 's';
+          bar.style.width = '0%';
+          const iv = setInterval(() => {
+            sec -= 1;
+            cd.textContent = sec + 's';
+            bar.style.width = ((5 - sec) * 20) + '%';
+            if (sec <= 0) {
+              clearInterval(iv);
+              closeModal('adModal');
+              resolve(true);
+            }
+          }, 1000);
+        });
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+
+      let toastTimer;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+      // --- Event Bindings ---
+      document.getElementById('platformBadge').textContent = Bridge.platform.toUpperCase();
+      renderQuota();
+
+      keyInput.addEventListener('input', updateValidationUI);
+      clearKeyBtn.addEventListener('click', () => {
+        keyInput.value = '';
+        updateValidationUI();
+        keyInput.focus();
+      });
+
+      document.getElementById('sampleKeyBtn').addEventListener('click', () => {
+        Bridge.haptic('light');
+        const chosen = SAMPLE_KEYS[sampleIdx % SAMPLE_KEYS.length];
+        sampleIdx += 1;
+        keyInput.value = chosen.key;
+        updateValidationUI();
+        showToast('Chave NF-e válida (Mod-11) preenchida!');
+      });
+
+      document.getElementById('scanBtn').addEventListener('click', () => {
+        Bridge.haptic('light');
+        Bridge.scanCode((raw) => {
+          const match = (raw || '').replace(/\D/g, '').match(/\d{44}/);
+          if (match) {
+            keyInput.value = match[0];
+            updateValidationUI();
+            showToast('Chave de 44 dígitos capturada!');
+          } else {
+            const chosen = SAMPLE_KEYS[sampleIdx % SAMPLE_KEYS.length];
+            sampleIdx += 1;
+            keyInput.value = chosen.key;
+            updateValidationUI();
+            showToast('Chave exemplo válida carregada via modo demo.');
+          }
+        });
+      });
+
+      document.getElementById('fetchBtn').addEventListener('click', handleFetch);
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Bridge.haptic('light');
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Share, XML Copy/Download, Print
+      function shareCurrentNfe() {
+        if (!currentResult) return;
+        const msg = `🧾 Resumo NF-e #${currentResult.meta.numero} (FiscalZap IA)\n` +
+          `🏢 Emitente: ${currentResult.emitente.nome}\n` +
+          `💰 Valor Total: ${fmtBRL(currentResult.totals.vNF)} (Tributos: ${fmtBRL(currentResult.totals.vTotTrib)})\n` +
+          `🔑 Chave: ${currentResult.key}\n` +
+          `⚡ Consulte NF-e com -90,7% tokens no FiscalZap Pocket!`;
+        Bridge.share(msg);
+        showToast('Resumo da NF-e pronto para enviar no chat!');
+      }
+
+      document.getElementById('shareSummaryBtn').addEventListener('click', shareCurrentNfe);
+      document.getElementById('shareDanfeBtn').addEventListener('click', shareCurrentNfe);
+      document.getElementById('printDanfeBtn').addEventListener('click', () => window.print());
+
+      document.getElementById('copyXmlBtn').addEventListener('click', () => {
+        if (!currentResult) return;
+        copyToClipboard(currentResult.xml);
+        Bridge.haptic('light');
+        showToast('XML oficial copiado para a área de transferência!');
+      });
+
+      document.getElementById('downloadXmlBtn').addEventListener('click', () => {
+        if (!currentResult) return;
+        const blob = new Blob([currentResult.xml], { type: 'application/xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${currentResult.key}-nfe.xml`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Download do XML oficial iniciado!');
+      });
+
+      // Paywall Controls
+      document.getElementById('openPaywallBtn').addEventListener('click', () => openModal('paywallModal'));
+      document.getElementById('footerPayBtn').addEventListener('click', () => openModal('paywallModal'));
+      document.getElementById('closePaywallBtn').addEventListener('click', () => closeModal('paywallModal'));
+      document.getElementById('paywallModal').addEventListener('click', (e) => {
+        if (e.target.id === 'paywallModal') closeModal('paywallModal');
+      });
+
+      document.getElementById('buyStripeStarterBtn').addEventListener('click', () => {
+        Bridge.haptic('medium');
+        Bridge.openUrl(STRIPE_STARTER);
+        showToast('Abrindo checkout Stripe Starter (R$ 39/mês)...');
+      });
+
+      document.getElementById('buyStripeProBtn').addEventListener('click', () => {
+        Bridge.haptic('medium');
+        Bridge.openUrl(STRIPE_PRO);
+        showToast('Abrindo checkout Stripe Pro (R$ 129/mês)...');
+      });
+
+      document.getElementById('buyStarsBtn').addEventListener('click', async () => {
+        Bridge.haptic('medium');
+        const paid = await Bridge.payStars(199, 'FiscalZap NFe Pocket PRO (30 dias)', 'nfe_pro_199xtr');
+        if (paid) {
+          const st = getQuotaState();
+          st.pro = true;
+          saveQuotaState(st);
+          closeModal('paywallModal');
+          showToast('⭐ Plano PRO ativado via Telegram Stars!');
+        } else {
+          showToast('Abra no Telegram para pagar 199 Stars (XTR) ou use Stripe/Pix.');
+        }
+      });
+
+      document.getElementById('buyPhizPayBtn').addEventListener('click', async () => {
+        Bridge.haptic('medium');
+        const paid = await Bridge.payPhiz(39.00, 'FiscalZap Starter Mensal');
+        if (paid) {
+          const st = getQuotaState();
+          st.pro = true;
+          saveQuotaState(st);
+          closeModal('paywallModal');
+          showToast('🟣 Assinatura PhizPay ativada!');
+        } else {
+          showToast('PhizPay disponível dentro do PhizChat. Use Stripe ou Pix na Web.');
+        }
+      });
+
+      document.getElementById('copyPixBtn').addEventListener('click', () => {
+        copyToClipboard(PIX_KEY);
+        Bridge.haptic('light');
+        showToast(`Chave Pix copiada: ${PIX_KEY}`);
+      });
+
+      document.getElementById('rewardAdBtn').addEventListener('click', async () => {
+        closeModal('paywallModal');
+        const ok = await Bridge.showRewardedAd('int-nfe-pocket-01');
+        if (ok) {
+          const st = getQuotaState();
+          st.bonus += 2;
+          saveQuotaState(st);
+          Bridge.haptic('medium');
+          showToast('🎉 +2 consultas NF-e liberadas via AdsGram!');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

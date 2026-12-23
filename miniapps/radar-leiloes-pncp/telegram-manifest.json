@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "appSlug": "radar-leiloes-pncp",
+  "botName": "Radar Leilões Caixa & PNCP",
+  "suggestedBotUsername": "RadarLeiloesPNCPBot",
+  "shortDescription": "Alertas 07h00 de Dispensas PNCP, Imóveis Caixa >40% OFF, Receita e-CAC, Veículos <50% FIPE e Precatórios.",
+  "menuButton": {
+    "type": "web_app",
+    "text": "📡 Abrir Radar 07h00",
+    "web_app": {
+      "url": "https://superapp.ricardovieira.cloud/miniapps/radar-leiloes-pncp/index.html"
+    }
+  },
+  "commands": [
+    { "command": "start", "description": "Ver oportunidades de hoje (PNCP, Caixa, Receita e-CAC, Veículos)" },
+    { "command": "hoje", "description": "Abrir Alertas VIP de Hoje (07h00 BRT)" },
+    { "command": "caixa", "description": "Filtrar Imóveis Caixa com >40% de desconto" },
+    { "command": "indicar", "description": "Indique 1 amigo = +3 dias VIP grátis" },
+    { "command": "vip", "description": "Desbloquear VIP 07h00 (250 Stars ou R$ 49-97/mês)" }
+  ],
+  "payments": {
+    "telegramStars": {
+      "currency": "XTR",
+      "providerToken": "",
+      "products": [
+        {
+          "payload": "radar_vip_250xtr",
+          "title": "Radar Leilões & PNCP — VIP 07h00 (30 dias)",
+          "description": "Alertas em tempo real às 07h00 BRT + Dossiê Executivo de Risco e Margem Líquida nos 10 feeds.",
+          "prices": [
+            { "label": "Acesso VIP 30 dias", "amount": 250 }
+          ]
+        }
+      ]
+    },
+    "stripeLinks": {
+      "essencialBRL49": "https://buy.stripe.com/8x214pgMF3lU3tWcEr9MY00",
+      "allAccessBRL97": "https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01"
+    },
+    "pixKey": "souza@usa.com"
+  },
+  "adsgram": {
+    "enabled": true,
+    "rewardedBlockId": "int-radar-pncp-01",
+    "reward": "Liberar +1 Dossiê VIP de Hoje com link oficial do edital"
+  },
+  "webAppSettings": {
+    "headerColor": "#080b12",
+    "backgroundColor": "#080b12",
+    "expandOnOpen": true,
+    "inlineShareSupported": true
+  }
+}

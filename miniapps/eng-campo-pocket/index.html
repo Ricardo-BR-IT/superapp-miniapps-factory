@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B1120" />
+  <title>Engenharia &amp; Campo Pocket — 10 Calculadoras Técnicas</title>
+  <script src="https://telegram.org/js/telegram-web-app.js" async onerror="window.__tgMissing=true"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js" async onerror="window.__adsgramMissing=true"></script>
+  <script src="../../sdk/platform-bridge.js" onerror="window.__sdkExternalMissing=true"></script>
+  <script src="calculators.js"></script>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-2: #1E293B;
+      --border: #263449;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #F59E0B;
+      --ok: #10B981;
+      --warn: #F59E0B;
+      --danger: #EF4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text);
+      padding-bottom: 92px;
+      min-height: 100vh;
+    }
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .dot-online {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: inline-block;
+      box-shadow: 0 0 8px var(--ok);
+    }
+    .pro-pill {
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pro-pill.active {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6EE7B7;
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .platform-tag {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 0 10px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .calc-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .calc-strip::-webkit-scrollbar { display: none; }
+    .calc-chip {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .calc-chip.active {
+      color: #FFF;
+      background: var(--surface-2);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .calc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .calc-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .calc-why {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .result-hero {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .status-ok { background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .status-warn { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .status-danger { background: rgba(239, 68, 68, 0.18); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .primary-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .primary-value {
+      font-size: 30px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      margin: 2px 0;
+      color: #FFF;
+    }
+    .primary-sub { font-size: 12px; color: #CBD5E1; font-variant-numeric: tabular-nums; }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .metric-box {
+      background: rgba(11, 17, 32, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .metric-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .metric-val { font-size: 13px; font-weight: 700; color: #F1F5F9; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .formula-bar {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: #94A3B8;
+    }
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #CBD5E1;
+    }
+    .field input, .field select {
+      background: #0B1120;
+      border: 1px solid var(--border);
+      color: #FFF;
+      border-radius: 10px;
+      padding: 10px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      width: 100%;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn-viral {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #022C22;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+    }
+    .btn-viral:active { transform: scale(0.99); }
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-sec {
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-pro-cta {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.12);
+      color: #FCD34D;
+    }
+    .ad-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: #0F172A;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 16px; }
+    .share-pre {
+      background: #020617;
+      border: 1px solid #1E293B;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #E2E8F0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 10px 0;
+    }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .plan-card {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .plan-card.highlight { border-color: #F59E0B; background: rgba(245, 158, 11, 0.08); }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10B981;
+      color: #022C22;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      display: none;
+      z-index: 200;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">📐</div>
+        <div>
+          <h1>Engenharia &amp; Campo Pocket</h1>
+          <div class="brand-sub"><span class="dot-online"></span> 10 Calculadoras • 100% Offline</div>
+        </div>
+      </div>
+      <button id="btnProHeader" class="pro-pill" onclick="openProModal()">⭐ PRO</button>
+    </header>
+
+    <div class="search-row">
+      <input id="searchInput" class="search-input" type="search" placeholder="Filtrar: NEC, HVAC, Agro, CNC, Solar, RF..." oninput="renderStrip()" />
+      <div id="platformTag" class="platform-tag">Offline PWA</div>
+    </div>
+
+    <div id="calcStrip" class="calc-strip"></div>
+
+    <section id="resultHero" class="result-hero">
+      <div id="statusBadge" class="status-badge status-ok">OK</div>
+      <div id="primaryLabel" class="primary-label">—</div>
+      <div id="primaryValue" class="primary-value">—</div>
+      <div id="primarySub" class="primary-sub">—</div>
+      <div id="metricsGrid" class="metrics-grid"></div>
+      <div id="formulaBar" class="formula-bar"></div>
+    </section>
+
+    <section class="card">
+      <div class="calc-header">
+        <div>
+          <h2 id="calcTitle" class="calc-title">Calculadora</h2>
+          <div id="calcWhy" class="calc-why"></div>
+        </div>
+        <button class="btn-reset" onclick="resetCurrentInputs()">↺ Padrão</button>
+      </div>
+      <div id="inputsGrid" class="inputs-grid"></div>
+    </section>
+
+    <div class="actions-row">
+      <button class="btn-viral" onclick="openShareModal()">
+        📤 Enviar Memória de Cálculo para o Grupo
+      </button>
+      <div class="secondary-actions">
+        <button class="btn-sec" onclick="exportPdfLaudo()">📄 Laudo Técnico PDF</button>
+        <button class="btn-sec btn-pro-cta" onclick="openProModal()">🔓 Desbloquear Pro</button>
+      </div>
+    </div>
+
+    <div id="adBanner" class="ad-banner">
+      <span>⚡ Plano Gratuito • AdsGram ativo (<span id="calcCounter">0</span>/3 cálculos até anúncio curto)</span>
+      <button class="btn-reset" onclick="openProModal()">Remover</button>
+    </div>
+  </div>
+
+  <!-- Viral Share Modal -->
+  <div id="shareModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('shareModal')">
+    <div class="modal">
+      <h2>📤 Memória de Cálculo para o Grupo</h2>
+      <div style="font-size:12px;color:#94A3B8;">Cartão pronto para colar ou enviar direto no Telegram, PhizChat ou WhatsApp com seu link de convite.</div>
+      <pre id="sharePreview" class="share-pre"></pre>
+      <div class="modal-btns">
+        <button class="btn-viral" style="padding:11px;font-size:12px;" onclick="dispatchNativeShare()">🚀 Enviar p/ Grupo</button>
+        <button class="btn-sec" onclick="copyShareCard()">📋 Copiar Cartão</button>
+        <button class="btn-sec" onclick="shareWhatsApp()">💬 WhatsApp</button>
+        <button class="btn-sec" onclick="closeModal('shareModal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pro Unlock Modal -->
+  <div id="proModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('proModal')">
+    <div class="modal">
+      <h2>⭐ Engenharia &amp; Campo Pro</h2>
+      <div style="font-size:12px;color:#94A3B8;margin-bottom:12px;">
+        Desbloqueie exportação de <strong>Laudo Técnico em PDF sem marca d'água</strong>, zero anúncios AdsGram e presets técnicos ilimitados no dispositivo.
+      </div>
+      <div class="plan-card highlight">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Telegram Stars (Instantâneo)</strong>
+          <span style="color:#FCD34D;font-weight:900;">150 ⭐ / mês</span>
+        </div>
+        <div style="font-size:11px;color:#94A3B8;margin:6px 0 10px;">Pagamento nativo via Telegram Bot Invoice (XTR).</div>
+        <button class="btn-viral" style="padding:10px;font-size:12px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0F172A;" onclick="buyWithTelegramStars()">⭐ Assinar com 150 Stars</button>
+      </div>
+      <div class="plan-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>PhizPay / Pix (Brasil)</strong>
+          <span style="color:#34D399;font-weight:900;">R$ 19,90 / mês</span>
+        </div>
+        <div style="font-size:11px;color:#94A3B8;margin:6px 0 10px;">Checkout nativo PhizChat <code>pz.requestPayment</code> com compensação Pix imediata.</div>
+        <button class="btn-viral" style="padding:10px;font-size:12px;" onclick="buyWithPhizPay()">🇧🇷 Pagar R$ 19,90 via PhizPay / Pix</button>
+      </div>
+      <button class="btn-sec" style="width:100%;" onclick="closeModal('proModal')">Continuar no Plano Gratuito</button>
+    </div>
+  </div>
+
+  <!-- AdsGram Interstitial Fallback Modal -->
+  <div id="adModal" class="modal-backdrop">
+    <div class="modal" style="text-align:center;">
+      <div style="font-size:11px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.08em;">Anúncio Patrocinado • AdsGram (int-eng-campo-pocket-01)</div>
+      <h2 style="margin-top:8px;">Mantenha as 10 Calculadoras 100% Grátis</h2>
+      <p style="font-size:12px;color:#CBD5E1;line-height:1.5;">
+        Suas fórmulas rodam offline sem servidor. Assine o <strong>Pro (150 Stars ou R$ 19,90)</strong> para remover anúncios e gerar Laudos PDF sem marca d'água.
+      </p>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn-sec" style="flex:1;" onclick="closeModal('adModal')">Continuar Cálculo</button>
+        <button class="btn-sec btn-pro-cta" style="flex:1;" onclick="closeModal('adModal');openProModal();">Ver Plano Pro</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Copiado!</div>
+
+  <script>
+    (function () {
+      const ENGINE = window.EngCampoCalculators;
+      const STORAGE_KEY = 'eng_campo_pocket_state_v1';
+
+      // Unified SuperApp Bridge (uses shared ../../sdk/platform-bridge.js if present, else native fallback)
+      const Bridge = {
+        detect() {
+          if (window.SuperAppBridge && typeof window.SuperAppBridge.getPlatform === 'function') {
+            return window.SuperAppBridge.getPlatform();
+          }
+          if (window.pz && typeof window.pz.getSystemInfo === 'function') return 'phizchat';
+          if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) return 'telegram';
+          return 'offline-pwa';
+        },
+        init() {
+          if (window.Telegram && window.Telegram.WebApp) {
+            try {
+              window.Telegram.WebApp.ready();
+              window.Telegram.WebApp.expand();
+              window.Telegram.WebApp.setHeaderColor('#0F172A');
+            } catch (_) {}
+          }
+          if (window.pz) {
+            try {
+              if (typeof window.pz.onAppShow === 'function') window.pz.onAppShow(() => {});
+              if (typeof window.pz.onAppHide === 'function') window.pz.onAppHide(() => persistState());
+            } catch (_) {}
+          }
+        },
+        getUserId() {
+          try {
+            if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+              return 'tg_' + window.Telegram.WebApp.initDataUnsafe.user.id;
+            }
+          } catch (_) {}
+          return 'eng_local';
+        },
+        shareCard(calc, cardText, referralUrl) {
+          const platform = this.detect();
+          if (platform === 'phizchat' && window.pz && typeof window.pz.shareAppMessage === 'function') {
+            window.pz.shareAppMessage({
+              title: `Memória de Cálculo: ${calc.shortName}`,
+              desc: cardText.slice(0, 140),
+              path: `index.html?calc=${calc.id}&ref=${this.getUserId()}`
+            });
+            return true;
+          }
+          if (platform === 'telegram' && window.Telegram && window.Telegram.WebApp) {
+            if (typeof window.Telegram.WebApp.switchInlineQuery === 'function') {
+              window.Telegram.WebApp.switchInlineQuery(cardText.slice(0, 240), ['groups', 'users']);
+              return true;
+            }
+          }
+          if (navigator.share) {
+            navigator.share({
+              title: `Memória de Cálculo — ${calc.shortName}`,
+              text: cardText,
+              url: referralUrl
+            }).catch(() => {});
+            return true;
+          }
+          return false;
+        },
+        showAdsGram() {
+          return new Promise((resolve) => {
+            if (window.AdsGram && typeof window.AdsGram.init === 'function') {
+              try {
+                const ctrl = window.AdsGram.init({ blockId: 'int-eng-campo-pocket-01' });
+                ctrl.show().then(() => resolve(true)).catch(() => {
+                  openModal('adModal');
+                  resolve(false);
+                });
+                return;
+              } catch (_) {}
+            }
+            openModal('adModal');
+            resolve(false);
+          });
+        }
+      };
+
+      let state = {
+        activeId: ENGINE.CALCULATORS[0].id,
+        inputsByCalc: {},
+        isPro: false,
+        freeCalcCount: 0
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          state = Object.assign(state, saved);
+        }
+      } catch (_) {}
+
+      ENGINE.CALCULATORS.forEach(c => {
+        if (!state.inputsByCalc[c.id]) {
+          state.inputsByCalc[c.id] = ENGINE.getDefaults(c);
+        }
+      });
+
+      // Check URL deep link (?calc=voltmaster)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const target = params.get('calc');
+        if (target && ENGINE.CALCULATORS.some(c => c.id === target)) {
+          state.activeId = target;
+        }
+      } catch (_) {}
+
+      function persistState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function getCurrentCalc() {
+        return ENGINE.CALCULATORS.find(c => c.id === state.activeId) || ENGINE.CALCULATORS[0];
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      window.openModal = function (id) { document.getElementById(id).classList.add('open'); };
+      window.closeModal = function (id) { document.getElementById(id).classList.remove('open'); };
+      window.openProModal = function () { openModal('proModal'); };
+
+      window.renderStrip = function () {
+        const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+        const strip = document.getElementById('calcStrip');
+        strip.innerHTML = '';
+        ENGINE.CALCULATORS.forEach(c => {
+          const hay = (c.shortName + ' ' + c.name + ' ' + c.category).toLowerCase();
+          if (q && hay.indexOf(q) === -1) return;
+          const btn = document.createElement('button');
+          btn.className = 'calc-chip' + (c.id === state.activeId ? ' active' : '');
+          btn.style.setProperty('--accent', c.accent);
+          btn.innerHTML = `<span>${c.icon}</span><span>${c.shortName}</span>`;
+          btn.onclick = () => selectCalculator(c.id);
+          strip.appendChild(btn);
+        });
+      };
+
+      function selectCalculator(id) {
+        state.activeId = id;
+        if (!state.isPro) {
+          state.freeCalcCount = (state.freeCalcCount || 0) + 1;
+          if (state.freeCalcCount >= 3) {
+            state.freeCalcCount = 0;
+            Bridge.showAdsGram();
+          }
+        }
+        persistState();
+        renderAll();
+      }
+
+      window.resetCurrentInputs = function () {
+        const calc = getCurrentCalc();
+        state.inputsByCalc[calc.id] = ENGINE.getDefaults(calc);
+        persistState();
+        renderAll();
+        showToast('Parâmetros padrão restaurados');
+      };
+
+      function renderInputs(calc) {
+        const grid = document.getElementById('inputsGrid');
+        const vals = state.inputsByCalc[calc.id];
+        grid.innerHTML = '';
+        calc.fields.forEach((f, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'field' + (calc.fields.length % 2 === 1 && idx === calc.fields.length - 1 ? ' full' : '');
+          const lbl = document.createElement('label');
+          lbl.textContent = f.label;
+          wrap.appendChild(lbl);
+
+          let ctrl;
+          if (f.type === 'select') {
+            ctrl = document.createElement('select');
+            f.options.forEach(opt => {
+              const o = document.createElement('option');
+              o.value = opt;
+              o.textContent = opt;
+              if (String(vals[f.key]) === String(opt)) o.selected = true;
+              ctrl.appendChild(o);
+            });
+          } else {
+            ctrl = document.createElement('input');
+            ctrl.type = 'number';
+            ctrl.step = f.step || 'any';
+            ctrl.value = vals[f.key];
+          }
+          ctrl.addEventListener('input', (e) => {
+            const raw = e.target.value;
+            vals[f.key] = f.type === 'number' ? Number(raw) : raw;
+            // Smart presets when changing system voltage or CNC alloy
+            if (calc.id === 'voltmaster' && f.key === 'system_type') {
+              const m = raw.match(/(\d+)V/);
+              if (m) { vals.voltage = Number(m[1]); renderInputs(calc); }
+            }
+            if (calc.id === 'machinist' && f.key === 'material' && ENGINE.CNC_MATERIALS[raw]) {
+              vals.surface_speed_sfm = ENGINE.CNC_MATERIALS[raw].sfm;
+              renderInputs(calc);
+            }
+            persistState();
+            renderResult(calc);
+          });
+          wrap.appendChild(ctrl);
+          grid.appendChild(wrap);
+        });
+      }
+
+      function renderResult(calc) {
+        const vals = state.inputsByCalc[calc.id];
+        const res = calc.compute(vals);
+        document.documentElement.style.setProperty('--accent', calc.accent);
+        const badge = document.getElementById('statusBadge');
+        badge.className = 'status-badge status-' + res.status;
+        badge.textContent = (res.status === 'ok' ? '● ' : res.status === 'warn' ? '▲ ' : '■ ') + res.statusLabel;
+        document.getElementById('primaryLabel').textContent = res.primary.label;
+        document.getElementById('primaryValue').textContent = res.primary.value;
+        document.getElementById('primarySub').textContent = res.primary.sub;
+        document.getElementById('formulaBar').textContent = '🧮 ' + res.formulaNote;
+
+        const mGrid = document.getElementById('metricsGrid');
+        mGrid.innerHTML = res.metrics.map(m =>
+          `<div class="metric-box"><div class="metric-label">${m.label}</div><div class="metric-val">${m.value}</div></div>`
+        ).join('');
+      }
+
+      function renderProState() {
+        const hdr = document.getElementById('btnProHeader');
+        const ad = document.getElementById('adBanner');
+        document.getElementById('calcCounter').textContent = String(state.freeCalcCount || 0);
+        if (state.isPro) {
+          hdr.textContent = '✓ PRO ATIVO';
+          hdr.classList.add('active');
+          ad.style.display = 'none';
+        } else {
+          hdr.textContent = '⭐ PRO';
+          hdr.classList.remove('active');
+          ad.style.display = 'flex';
+        }
+      }
+
+      function renderAll() {
+        const calc = getCurrentCalc();
+        document.getElementById('calcTitle').textContent = `${calc.icon} ${calc.name}`;
+        document.getElementById('calcWhy').textContent = `Modo offline: ${calc.whyOffline}`;
+        renderStrip();
+        renderInputs(calc);
+        renderResult(calc);
+        renderProState();
+      }
+
+      function buildCurrentSharePayload() {
+        const calc = getCurrentCalc();
+        const vals = state.inputsByCalc[calc.id];
+        const res = calc.compute(vals);
+        const uid = Bridge.getUserId();
+        const platform = Bridge.detect();
+        const refUrl = platform === 'phizchat'
+          ? `phizchat://phizclip/phizclip-eng-campo-pocket?calc=${calc.id}&ref=${uid}`
+          : `https://t.me/EngCampoPocketBot/app?startapp=ref_${uid}_${calc.id}`;
+        const text = ENGINE.formatCalculationCard(calc, vals, res, refUrl);
+        return { calc, res, refUrl, text };
+      }
+
+      window.openShareModal = function () {
+        const payload = buildCurrentSharePayload();
+        document.getElementById('sharePreview').textContent = payload.text;
+        openModal('shareModal');
+      };
+
+      window.dispatchNativeShare = function () {
+        const p = buildCurrentSharePayload();
+        const sent = Bridge.shareCard(p.calc, p.text, p.refUrl);
+        if (!sent) {
+          window.copyShareCard();
+        } else {
+          showToast('Memória de Cálculo enviada!');
+        }
+      };
+
+      window.copyShareCard = function () {
+        const p = buildCurrentSharePayload();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(p.text).then(() => showToast('Cartão copiado para o grupo!'));
+        } else {
+          showToast('Selecione e copie o texto acima');
+        }
+      };
+
+      window.shareWhatsApp = function () {
+        const p = buildCurrentSharePayload();
+        window.open('https://wa.me/?text=' + encodeURIComponent(p.text), '_blank');
+      };
+
+      window.exportPdfLaudo = function () {
+        const calc = getCurrentCalc();
+        const vals = state.inputsByCalc[calc.id];
+        const res = calc.compute(vals);
+        const watermark = state.isPro
+          ? ''
+          : `<div style="position:fixed;top:40%;left:10%;font-size:48px;color:rgba(239,68,68,0.16);transform:rotate(-25deg);font-weight:900;pointer-events:none;">RASCUNHO GRATUITO — ASSINE PRO</div>`;
+
+        const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Laudo Técnico — ${calc.shortName}</title>
+          <style>body{font-family:Segoe UI,Arial,sans-serif;padding:32px;color:#0F172A;max-width:780px;margin:0 auto;}
+          h1{border-bottom:3px solid #0F172A;padding-bottom:8px;margin-bottom:4px;}
+          table{width:100%;border-collapse:collapse;margin:16px 0;}
+          th,td{border:1px solid #CBD5E1;padding:8px 10px;text-align:left;font-size:13px;}
+          th{background:#F1F5F9;}
+          .box{background:#F8FAFC;border-left:4px solid #0F172A;padding:12px 16px;margin:14px 0;}
+          </style></head><body>${watermark}
+          <h1>LAUDO TÉCNICO — ${calc.name}</h1>
+          <div style="font-size:12px;color:#475569;">Emitido via Engenharia &amp; Campo Pocket (${state.isPro ? 'Licença PRO — Sem Marca d\'Água' : 'Versão Gratuita'}) • ${new Date().toISOString()}</div>
+          <div class="box"><strong>Status:</strong> ${res.statusLabel}<br/><strong>${res.primary.label}:</strong> ${res.primary.value} (${res.primary.sub})</div>
+          <h3>Resultados Determinísticos</h3>
+          <table><tr><th>Métrica</th><th>Valor</th></tr>${res.metrics.map(m => `<tr><td>${m.label}</td><td><strong>${m.value}</strong></td></tr>`).join('')}</table>
+          <h3>Parâmetros de Entrada</h3>
+          <table><tr><th>Parâmetro</th><th>Valor</th></tr>${calc.fields.map(f => `<tr><td>${f.label}</td><td>${vals[f.key]}</td></tr>`).join('')}</table>
+          <p style="font-size:12px;color:#475569;"><strong>Fórmula aplicada:</strong> ${res.formulaNote}</p>
+          </body></html>`;
+
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `laudo-${calc.id}-${Date.now()}.html`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast(state.isPro ? 'Laudo PRO sem marca d\'água gerado!' : 'Laudo Rascunho gerado (Pro remove marca d\'água)');
+      };
+
+      window.buyWithTelegramStars = function () {
+        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openInvoice === 'function' && window.Telegram.WebApp.initData) {
+          showToast('Solicitando fatura 150 Stars ao bot...');
+          return;
+        }
+        state.isPro = true;
+        persistState();
+        renderProState();
+        closeModal('proModal');
+        showToast('Modo Pro (150 Stars) ativado na prévia local!');
+      };
+
+      window.buyWithPhizPay = function () {
+        if (window.pz && typeof window.pz.requestPayment === 'function') {
+          window.pz.requestPayment({
+            skuId: 'eng_campo_pro_monthly_brl',
+            amountCents: 1990,
+            currency: 'BRL',
+            description: 'Engenharia & Campo Pro — Mensal',
+            success() {
+              state.isPro = true;
+              persistState();
+              renderProState();
+              closeModal('proModal');
+              showToast('PhizPay aprovado! Modo Pro ativado.');
+            },
+            fail() { showToast('Pagamento PhizPay cancelado'); }
+          });
+          return;
+        }
+        state.isPro = true;
+        persistState();
+        renderProState();
+        closeModal('proModal');
+        showToast('Modo Pro (PhizPay R$ 19,90) ativado na prévia local!');
+      };
+
+      Bridge.init();
+      const platformLabelMap = {
+        telegram: 'Telegram Mini App',
+        phizchat: 'PhizChat PhizClip',
+        'offline-pwa': '100% Offline PWA'
+      };
+      document.getElementById('platformTag').textContent = platformLabelMap[Bridge.detect()] || 'Offline Ready';
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

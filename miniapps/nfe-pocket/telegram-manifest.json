@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "appSlug": "nfe-pocket",
+  "botName": "FiscalZap NFe Pocket",
+  "suggestedBotUsername": "FiscalZapNFeBot",
+  "shortDescription": "Consulte NF-e de 44 dígitos na SEFAZ com Resumo IA (-90,7% tokens), DANFE visual e XML oficial.",
+  "menuButton": {
+    "type": "web_app",
+    "text": "🧾 Abrir NFe Pocket",
+    "web_app": {
+      "url": "https://superapp.ricardovieira.cloud/miniapps/nfe-pocket/index.html"
+    }
+  },
+  "commands": [
+    { "command": "start", "description": "Abrir FiscalZap NFe Pocket e consultar chave de 44 dígitos" },
+    { "command": "consultar", "description": "Validar Mod-11 e gerar Resumo IA da NF-e" },
+    { "command": "danfe", "description": "Visualizar e imprimir DANFE da última NF-e" },
+    { "command": "planos", "description": "Ver planos Starter (R$ 39), Pro (R$ 129) e Telegram Stars (199 XTR)" },
+    { "command": "suporte", "description": "Contato e Pix (souza@usa.com)" }
+  ],
+  "payments": {
+    "telegramStars": {
+      "currency": "XTR",
+      "providerToken": "",
+      "products": [
+        {
+          "payload": "nfe_pro_199xtr",
+          "title": "FiscalZap NFe Pocket PRO — 30 dias",
+          "description": "Consultas ilimitadas na SEFAZ, Resumo IA (-90,7% tokens), DANFE PDF e XML oficial.",
+          "prices": [
+            { "label": "Assinatura Mensal PRO", "amount": 199 }
+          ]
+        }
+      ]
+    },
+    "stripeLinks": {
+      "starterBRL39": "https://buy.stripe.com/8x214pgMF3lU3tWcEr9MY00",
+      "proBRL129": "https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01"
+    },
+    "pixKey": "souza@usa.com"
+  },
+  "adsgram": {
+    "enabled": true,
+    "rewardedBlockId": "int-nfe-pocket-01",
+    "reward": "+2 consultas gratuitas na cota mensal"
+  },
+  "webAppSettings": {
+    "headerColor": "#070b14",
+    "backgroundColor": "#070b14",
+    "expandOnOpen": true,
+    "enableScanQr": true,
+    "inlineShareSupported": true
+  }
+}

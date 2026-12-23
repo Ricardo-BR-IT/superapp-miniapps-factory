@@ -1,0 +1,57 @@
+{
+  "version": "5.0",
+  "data_api_version": "3.0",
+  "routing_model": {
+    "SELECT_CALC": ["CALC_INPUT"],
+    "CALC_INPUT": ["CALC_RESULT"]
+  },
+  "screens": [
+    {
+      "id": "SELECT_CALC",
+      "title": "Engenharia & Campo Pocket",
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextHeading",
+            "text": "10 Calculadoras Técnicas de Campo"
+          },
+          {
+            "type": "TextBody",
+            "text": "Escolha a disciplina para gerar sua Memória de Cálculo determinística e compartilhar no grupo."
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "calculator_id",
+            "label": "Disciplina",
+            "required": true,
+            "data-source": [
+              { "id": "voltmaster", "title": "⚡ VoltMaster NEC (Elétrica & Queda de Tensão)" },
+              { "id": "ductflow", "title": "🌬️ DuctFlow Pro (HVAC CFM & Psicrometria)" },
+              { "id": "agromix", "title": "🌱 AgroMix Field (Calda & Pulverização)" },
+              { "id": "freightclass", "title": "📦 FreightClass IQ (Densidade LTL / NMFC)" },
+              { "id": "machinist", "title": "⚙️ MachinistSpeeds (CNC RPM / IPM / MRR)" },
+              { "id": "medinfuse", "title": "🩺 MedInfuse Pro (Infusão IV / Gotejamento)" },
+              { "id": "structicalc", "title": "🏗️ StructiCalc (Concreto & Malha de Aço)" },
+              { "id": "rflink", "title": "📡 RFLinkMaster (Friis FSPL & Fresnel)" },
+              { "id": "solaroffgrid", "title": "☀️ SolarOffGrid (PV & Baterias LiFePO4)" },
+              { "id": "draftsurveyor", "title": "🚢 DraftSurveyor (Calado & Deslocamento Naval)" }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Abrir Calculadora Completa",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "calculator_id": "${form.calculator_id}",
+                "launch_miniapp": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

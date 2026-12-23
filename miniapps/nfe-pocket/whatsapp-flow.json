@@ -1,0 +1,126 @@
+{
+  "version": "6.0",
+  "data_api_version": "3.0",
+  "routing_model": {
+    "NFE_INPUT": ["NFE_RESULT", "PLAN_UPGRADE"],
+    "NFE_RESULT": ["PLAN_UPGRADE"],
+    "PLAN_UPGRADE": []
+  },
+  "screens": [
+    {
+      "id": "NFE_INPUT",
+      "title": "FiscalZap • NFe Pocket",
+      "data": {
+        "quota_remaining": { "type": "string", "__example__": "5 de 5 consultas grátis este mês" }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextHeading",
+            "text": "Consultar NF-e / NFC-e na SEFAZ"
+          },
+          {
+            "type": "TextCaption",
+            "text": "${data.quota_remaining}"
+          },
+          {
+            "type": "TextInput",
+            "name": "chave_acesso",
+            "label": "Chave de Acesso (44 dígitos)",
+            "input-type": "number",
+            "required": true,
+            "min-chars": 44,
+            "max-chars": 44,
+            "helper-text": "Validação automática Mod-11 • Retorna Resumo IA (-90,7% tokens), DANFE e XML"
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "output_mode",
+            "label": "Formato prioritário",
+            "required": true,
+            "data-source": [
+              { "id": "ai_summary", "title": "Resumo IA (-90,7% tokens)" },
+              { "id": "danfe_pdf", "title": "DANFE Visual + Link PDF" },
+              { "id": "xml_oficial", "title": "XML Oficial Assinado" }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Consultar na SEFAZ",
+            "on-click-action": {
+              "name": "data_exchange",
+              "payload": {
+                "action": "fetch_nfe",
+                "endpoint": "https://sefaz-ai-nfe-api.onrender.com/api/v1/nfe/fetch",
+                "chave_acesso": "${form.chave_acesso}",
+                "output_mode": "${form.output_mode}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "NFE_RESULT",
+      "title": "Resumo IA da NF-e",
+      "terminal": true,
+      "data": {
+        "emitente": { "type": "string", "__example__": "TECHCLOUD DISTRIBUIDORA LTDA" },
+        "valor_total": { "type": "string", "__example__": "R$ 7.782,00" },
+        "tributos": { "type": "string", "__example__": "R$ 1.906,59 (24,5%)" },
+        "resumo_ia": { "type": "string", "__example__": "NF-e autorizada SEFAZ-SP. 3 itens de TI com CFOP 5102. Economia de 90,7% de tokens." }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextSubheading", "text": "${data.emitente}" },
+          { "type": "TextBody", "text": "Valor Total: ${data.valor_total} | Tributos: ${data.tributos}" },
+          { "type": "TextBody", "text": "${data.resumo_ia}" },
+          {
+            "type": "Footer",
+            "label": "Concluir e receber XML no Chat",
+            "on-click-action": {
+              "name": "complete",
+              "payload": { "deliver_xml": true }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "PLAN_UPGRADE",
+      "title": "Planos FiscalZap PRO",
+      "terminal": true,
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextHeading", "text": "Cota Gratuita Atingida (5/5)" },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "selected_plan",
+            "label": "Escolha seu plano",
+            "required": true,
+            "data-source": [
+              { "id": "starter_39", "title": "Starter Contábil — R$ 39/mês (Stripe)" },
+              { "id": "pro_129", "title": "Pro Empresas & API — R$ 129/mês (Stripe)" },
+              { "id": "pix_mensal", "title": "Pix Instantâneo — souza@usa.com" }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Receber Link de Pagamento",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "selected_plan": "${form.selected_plan}",
+                "stripe_starter": "https://buy.stripe.com/8x214pgMF3lU3tWcEr9MY00",
+                "stripe_pro": "https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

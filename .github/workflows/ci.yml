@@ -1,0 +1,30 @@
+name: CI — Syntax & E2E Self-Test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Syntax check all SDK and Backend JS files
+        run: |
+          for f in sdk/*.js backend/*.js; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+
+      - name: Run E2E Self-Test Suite
+        run: node backend/self-test.js

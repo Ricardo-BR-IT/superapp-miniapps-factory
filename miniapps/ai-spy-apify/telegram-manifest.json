@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0",
+  "appSlug": "ai-spy-apify",
+  "botName": "AI Web-to-Markdown & Price Spy",
+  "suggestedBotUsername": "AISpyApifyBot",
+  "shortDescription": "1 URL -> 15 Apify Actors ao vivo (ricardo_dev/*): RAG Markdown, SaaS Pricing, B2B Leads, Shopify Spy, SEC EDGAR & GDPR.",
+  "menuButton": {
+    "type": "web_app",
+    "text": "🕷️ Abrir AI Spy (15 Actors)",
+    "web_app": {
+      "url": "https://superapp.ricardovieira.cloud/miniapps/ai-spy-apify/index.html"
+    }
+  },
+  "commands": [
+    { "command": "start", "description": "Abrir AI Web-to-Markdown, Lead & Price Spy (15 Actors)" },
+    { "command": "rag", "description": "Converter qualquer URL em Clean Markdown para LLM RAG" },
+    { "command": "pricing", "description": "Monitorar preços e planos de concorrentes SaaS/Shopify" },
+    { "command": "leads", "description": "Enriquecer contatos B2B, Tech Stack e GitHub Talent" },
+    { "command": "credits", "description": "Comprar pacotes de créditos via Telegram Stars (100/500/2000 XTR)" }
+  ],
+  "payments": {
+    "telegramStars": {
+      "currency": "XTR",
+      "providerToken": "",
+      "products": [
+        {
+          "payload": "aispy_100xtr",
+          "title": "AI Spy Starter — 120 Créditos",
+          "description": "12 execuções em qualquer um dos 15 Apify Actors ricardo_dev/*.",
+          "prices": [{ "label": "120 Créditos", "amount": 100 }]
+        },
+        {
+          "payload": "aispy_500xtr",
+          "title": "AI Spy Popular — 700 Créditos (+16% bônus)",
+          "description": "70 execuções + exportação Markdown e Dataset JSON.",
+          "prices": [{ "label": "700 Créditos", "amount": 500 }]
+        },
+        {
+          "payload": "aispy_2000xtr",
+          "title": "AI Spy Agency — 3.200 Créditos (+60% bônus)",
+          "description": "320 execuções em alta velocidade para equipes e agências.",
+          "prices": [{ "label": "3.200 Créditos", "amount": 2000 }]
+        }
+      ]
+    },
+    "discordGuildSubscriptions": {
+      "indieMonthlyUSD": 9.99,
+      "agencyMonthlyUSD": 29.99
+    },
+    "pixKey": "souza@usa.com"
+  },
+  "adsgram": {
+    "enabled": true,
+    "rewardedBlockId": "int-ai-spy-apify-01",
+    "reward": "+15 Créditos grátis para usuários Free"
+  },
+  "apifyFleet": {
+    "username": "ricardo_dev",
+    "actorCount": 15,
+    "storeUrl": "https://apify.com/ricardo_dev"
+  },
+  "webAppSettings": {
+    "headerColor": "#070812",
+    "backgroundColor": "#070812",
+    "expandOnOpen": true,
+    "inlineShareSupported": true
+  }
+}

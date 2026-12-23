@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super-App Mini-Apps Factory — PhizChat, Telegram, Discord & WhatsApp Command Center</title>
+  <style>
+    :root { --bg:#070b14; --card:#0f172a; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --green:#10b981; --purple:#8b5cf6; --amber:#f59e0b; --cyan:#06b6d4; }
+    * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); line-height:1.5; padding:24px; }
+    .wrap { max-width:1440px; margin:0 auto; }
+    .hero { background:linear-gradient(135deg,#1e3a8a 0%,#312e81 55%,#0f172a 100%); border:1px solid #3b82f6; border-radius:16px; padding:26px 30px; margin-bottom:22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; }
+    .hero h1 { margin:0; font-size:26px; font-weight:800; letter-spacing:-0.3px; }
+    .hero p { margin:6px 0 0; color:#cbd5e1; font-size:14px; max-width:780px; }
+    .badges { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; font-size:11px; font-weight:700; border:1px solid rgba(255,255,255,0.18); background:rgba(15,23,42,0.55); }
+    .pill.tg { color:#38bdf8; border-color:rgba(56,189,248,0.45); }
+    .pill.dc { color:#a78bfa; border-color:rgba(167,139,250,0.45); }
+    .pill.pz { color:#34d399; border-color:rgba(52,211,153,0.45); }
+    .pill.wa { color:#4ade80; border-color:rgba(74,222,128,0.45); }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+    .kpi-label { font-size:11px; text-transform:uppercase; color:var(--muted); font-weight:700; letter-spacing:0.4px; }
+    .kpi-val { font-size:24px; font-weight:800; margin:4px 0 2px; }
+    .kpi-sub { font-size:12px; color:var(--muted); }
+    .main-grid { display:grid; grid-template-columns:1.25fr 430px; gap:20px; align-items:start; }
+    @media (max-width:1100px) { .main-grid { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,1fr); } }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:18px; }
+    .panel h2 { margin:0 0 14px; font-size:17px; display:flex; align-items:center; justify-content:space-between; }
+    .app-list { display:grid; gap:12px; }
+    .app-card { background:#0b1220; border:1px solid var(--border); border-radius:12px; padding:16px; transition:border-color .15s, transform .15s; cursor:pointer; }
+    .app-card:hover, .app-card.active { border-color:var(--blue); background:#111c33; }
+    .app-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+    .app-title { font-size:16px; font-weight:700; margin:0; }
+    .app-desc { font-size:13px; color:var(--muted); margin:6px 0 10px; }
+    .app-meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:10px; }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; text-decoration:none; border:1px solid transparent; cursor:pointer; }
+    .btn-primary { background:var(--blue); color:#fff; }
+    .btn-green { background:var(--green); color:#052e16; }
+    .btn-ghost { background:#1e293b; color:#e2e8f0; border-color:#334155; }
+    .btn-purple { background:var(--purple); color:#fff; }
+    .phone-wrap { position:sticky; top:20px; }
+    .phone { width:395px; max-width:100%; margin:0 auto; background:#020617; border:8px solid #1e293b; border-radius:36px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.65); }
+    .phone-bar { background:#0f172a; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; font-size:12px; border-bottom:1px solid #1e293b; }
+    .phone-tabs { display:flex; gap:6px; padding:8px 10px; background:#0b1220; border-bottom:1px solid #1e293b; }
+    .env-btn { flex:1; padding:6px 4px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:11px; font-weight:700; cursor:pointer; }
+    .env-btn.active { background:var(--blue); border-color:var(--blue); color:#fff; }
+    iframe.sim-frame { width:100%; height:640px; border:none; background:#070b14; display:block; }
+    .kit-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    @media (max-width:850px) { .kit-grid { grid-template-columns:1fr; } }
+    .kit-card { background:#0b1220; border:1px solid var(--border); border-radius:10px; padding:14px; }
+    .kit-card h4 { margin:0 0 6px; font-size:14px; color:#e2e8f0; }
+    .kit-card p { margin:0 0 10px; font-size:12px; color:var(--muted); }
+    .stripe-bar { background:linear-gradient(135deg,#064e3b,#0f172a); border:1px solid #10b981; border-radius:12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>🚀 Super-App Mini-Apps Factory — Write Once, Monetize on 4 Platforms</h1>
+        <p>Frota completa de <strong>5 Mini-Apps Multiplataforma</strong> construídos sobre o SDK universal <code>PlatformBridge</code> (HTML5/JS, zero dependências externas no backend) prontos para <strong>Telegram Mini Apps (Stars XTR + AdsGram)</strong>, <strong>Discord Activities (85% USD)</strong>, <strong>WhatsApp Flows (0% comissão)</strong> e <strong>PhizChat / PhizClip (pz.* + PhizPay)</strong>.</p>
+        <div class="badges">
+          <span class="pill tg">✈️ Telegram Mini Apps · Stars XTR + AdsGram</span>
+          <span class="pill dc">🎮 Discord Activities · 85% Rev Share USD</span>
+          <span class="pill wa">💬 WhatsApp Flows v6.0 · 0% Comissão Meta</span>
+          <span class="pill pz">🇧🇷 PhizChat PhizClip (pz.*) · PhizPay + Pix</span>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px;color:#93c5fd;font-weight:700;">RICARDO VIEIRA FORGE CLOUD</div>
+        <div style="font-size:11px;color:#94a3b8;">Vendor ID: 750891075 · souza@usa.com</div>
+        <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <a href="phizchat-partner-kit/PROPOSTA_PARCERIA_PHIZCHAT.md" class="btn btn-green" target="_blank">📄 Pitch PhizChat</a>
+          <a href="phizchat-partner-kit/TELEGRAM_DISCORD_LAUNCH_PLAYBOOK.md" class="btn btn-ghost" target="_blank">📘 Playbook Launch</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="stripe-bar">
+      <div>
+        <strong style="color:#34d399;">💳 Stripe Modo Produção (Live) + Pix Ativos no Ecossistema:</strong>
+        <span style="font-size:13px;color:#cbd5e1;">Checkout real conectado ao FiscalZap / NFe Pocket e Radar PNCP</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="https://buy.stripe.com/8x214pgMF3lU3tWcEr9MY00" target="_blank" rel="noopener" class="btn btn-primary">Starter R$ 39/mês ↗</a>
+        <a href="https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01" target="_blank" rel="noopener" class="btn btn-green">Pro R$ 129/mês ↗</a>
+        <a href="https://buy.stripe.com/fZuaEZ7c55u28Og33R9MY02" target="_blank" rel="noopener" class="btn btn-purple">Scale R$ 299/mês ↗</a>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Mini-Apps Prontos</div><div class="kpi-val" style="color:#60a5fa;">5 Apps</div><div class="kpi-sub">5 ZIPs validados + Manifestos JSON</div></div>
+      <div class="kpi"><div class="kpi-label">Ecossistemas Alvo</div><div class="kpi-val" style="color:#34d399;">4 Super-Apps</div><div class="kpi-sub">Telegram · Discord · WhatsApp · PhizChat</div></div>
+      <div class="kpi"><div class="kpi-label">Custo Fixo de Infra</div><div class="kpi-val" style="color:#fbbf24;">US$ 0 / mês</div><div class="kpi-sub">Zero dependências npm · Render Free</div></div>
+      <div class="kpi"><div class="kpi-label">Meta MRR Combinada</div><div class="kpi-val" style="color:#c084fc;">$2.4k–$3.3k</div><div class="kpi-sub">Stars + AdsGram + 85% Discord + Stripe</div></div>
+    </div>
+
+    <div class="main-grid">
+      <div>
+        <div class="panel">
+          <h2>📱 Frota dos 5 Mini-Apps (Clique para Abrir no Simulador ao Lado)</h2>
+          <div class="app-list" id="app-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>🤝 Kit de Parceria Pioneira PhizChat &amp; Playbooks de Publicação</h2>
+          <div class="kit-grid">
+            <div class="kit-card">
+              <h4>🇧🇷 Proposta Oficial PhizChat</h4>
+              <p>Pitch comercial pronto para envio à Phiz App LTDA oferecendo 4 PhizClips prontos com PhizPay em troca de destaque na loja oficial.</p>
+              <a href="phizchat-partner-kit/PROPOSTA_PARCERIA_PHIZCHAT.md" target="_blank" class="btn btn-green">Abrir Proposta ↗</a>
+            </div>
+            <div class="kit-card">
+              <h4>⚙️ Matriz API PhizClip (pz.*)</h4>
+              <p>Conformidade técnica completa de <code>pz.env</code>, <code>pz.scanCode</code>, <code>pz.requestPayment</code> e <code>pz.shareAppMessage</code>.</p>
+              <a href="phizchat-partner-kit/PHIZCLIP_PZ_API_COMPLIANCE.md" target="_blank" class="btn btn-ghost">Ver Matriz pz.* ↗</a>
+            </div>
+            <div class="kit-card">
+              <h4>✈️ Playbook Telegram &amp; Discord</h4>
+              <p>Passo a passo para <code>@BotFather</code>, <code>tapps.center</code>, AdsGram <code>blockId</code> e SKUs de 85% USD no Discord Developer Portal.</p>
+              <a href="phizchat-partner-kit/TELEGRAM_DISCORD_LAUNCH_PLAYBOOK.md" target="_blank" class="btn btn-primary">Abrir Playbook ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="phone-bar">
+            <span id="sim-title" style="font-weight:700;color:#fff;">🧾 FiscalZap / NFe Pocket</span>
+            <span id="sim-env-badge" style="color:#34d399;font-weight:700;font-size:11px;">PhizChat (pz.*)</span>
+          </div>
+          <div class="phone-tabs">
+            <button class="env-btn active" onclick="setEnv('phizchat', this)">🇧🇷 PhizChat</button>
+            <button class="env-btn" onclick="setEnv('telegram', this)">✈️ Telegram</button>
+            <button class="env-btn" onclick="setEnv('discord', this)">🎮 Discord</button>
+            <button class="env-btn" onclick="setEnv('whatsapp', this)">💬 WhatsApp</button>
+          </div>
+          <iframe id="sim-frame" class="sim-frame" src="miniapps/nfe-pocket/index.html?simEnv=phizchat"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS = [
+      {
+        slug: 'nfe-pocket',
+        icon: '🧾',
+        name: 'FiscalZap / NFe Pocket',
+        platforms: ['Telegram', 'WhatsApp', 'PhizClip'],
+        monetization: '5 grátis/mês · R$ 39–129/mês (Stripe Live / PhizPay) · 199 Stars',
+        desc: 'Conectado à sua API SEFAZ AI NF-e em produção no Render. Lê chave de 44 dígitos (Mod-11), devolve Resumo IA (-90,7% tokens), DANFE visual e XML oficial.',
+        url: 'miniapps/nfe-pocket/index.html',
+        zip: 'dist/nfe-pocket.zip'
+      },
+      {
+        slug: 'radar-leiloes-pncp',
+        icon: '🎯',
+        name: 'Radar de Leilões Caixa & Dispensas PNCP',
+        platforms: ['Telegram', 'WhatsApp', 'PhizClip'],
+        monetization: 'AdsGram (Grátis) · 250 Stars/mês ou R$ 49–97/mês VIP',
+        desc: '12 oportunidades reais auditadas (PNCP Art. 75, Imóveis Caixa >40% OFF, Receita Federal, Veículos <50% FIPE e Precatórios) com Dossiê de Risco e loop viral.',
+        url: 'miniapps/radar-leiloes-pncp/index.html',
+        zip: 'dist/radar-leiloes-pncp.zip'
+      },
+      {
+        slug: 'ai-spy-apify',
+        icon: '🤖',
+        name: 'AI Web-to-Markdown, Lead & Price Spy',
+        platforms: ['Telegram', 'Discord', 'PhizClip'],
+        monetization: '100/500/2.000 Stars · $9.99–$29.99 Discord · AdsGram',
+        desc: 'Interface 1-clique conectada a todos os seus 15 Actors públicos e monetizados da Apify Store (ricardo_dev/*). Gera Stars/Discord + aumenta runs reais na Apify!',
+        url: 'miniapps/ai-spy-apify/index.html',
+        zip: 'dist/ai-spy-apify.zip'
+      },
+      {
+        slug: 'eng-campo-pocket',
+        icon: '🛠️',
+        name: 'Engenharia & Campo Pocket (10 Calculadoras)',
+        platforms: ['Telegram', 'WhatsApp', 'PhizClip'],
+        monetization: 'AdsGram (Grátis) · 150 Stars/mês ou R$ 19,90 PhizPay/Pix',
+        desc: '10 calculadoras técnicas 100% offline (NEC Elétrica, HVAC, AgroMix, Frete NMFC, CNC, UTI IV, Concreto, RF, Solar, Marítimo) + botão viral de Memória de Cálculo para grupos.',
+        url: 'miniapps/eng-campo-pocket/index.html',
+        zip: 'dist/eng-campo-pocket.zip'
+      },
+      {
+        slug: 'discord-server-ops-guard',
+        icon: '🛡️',
+        name: 'Discord Server Ops & AI Guard (Activity + Bot)',
+        platforms: ['Discord'],
+        monetization: '$9.99/mês Pro · $29.99/mês Enterprise (85% Rev Share USD)',
+        desc: 'Discord Activity + Bot Slash zero-dependências: PII/Secret Leak Shield (Luhn/CPF/API Keys), DecisionVault SHA-256 e EscalateBridge/AccessGate SOC2.',
+        url: 'miniapps/discord-server-ops-guard/index.html',
+        zip: 'dist/discord-server-ops-guard.zip'
+      }
+    ];
+
+    let activeSlug = APPS[0].slug;
+    let activeEnv = 'phizchat';
+    const ENV_LABELS = { phizchat: 'PhizChat (pz.*)', telegram: 'Telegram Mini App', discord: 'Discord Activity', whatsapp: 'WhatsApp / Web' };
+
+    function renderApps() {
+      const list = document.getElementById('app-list');
+      list.innerHTML = APPS.map(a => `
+        <div class="app-card ${a.slug === activeSlug ? 'active' : ''}" onclick="selectApp('${a.slug}')">
+          <div class="app-top">
+            <h3 class="app-title">${a.icon} ${a.name}</h3>
+            <span style="font-size:11px;color:#34d399;font-weight:700;">${a.platforms.join(' · ')}</span>
+          </div>
+          <p class="app-desc">${a.desc}</p>
+          <div class="app-meta">
+            <span style="font-size:12px;color:#fbbf24;font-weight:600;">💰 ${a.monetization}</span>
+            <div style="display:flex;gap:6px;">
+              <a href="${a.url}" target="_blank" class="btn btn-ghost" onclick="event.stopPropagation()">Abrir Full ↗</a>
+              <a href="${a.zip}" download class="btn btn-primary" onclick="event.stopPropagation()">⬇ .ZIP</a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectApp(slug) {
+      activeSlug = slug;
+      const app = APPS.find(a => a.slug === slug);
+      document.getElementById('sim-title').textContent = app.icon + ' ' + app.name;
+      document.getElementById('sim-frame').src = app.url + '?simEnv=' + activeEnv;
+      renderApps();
+    }
+
+    function setEnv(env, btn) {
+      activeEnv = env;
+      document.querySelectorAll('.env-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('sim-env-badge').textContent = ENV_LABELS[env];
+      const app = APPS.find(a => a.slug === activeSlug);
+      document.getElementById('sim-frame').src = app.url + '?simEnv=' + activeEnv;
+    }
+
+    renderApps();
+  </script>
+</body>
+</html>

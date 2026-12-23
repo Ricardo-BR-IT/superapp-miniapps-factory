@@ -1,0 +1,117 @@
+{
+  "version": "6.0",
+  "data_api_version": "3.0",
+  "routing_model": {
+    "DEAL_FILTER": ["DEAL_DOSSIER", "VIP_ALERT_SIGNUP"],
+    "DEAL_DOSSIER": ["VIP_ALERT_SIGNUP"],
+    "VIP_ALERT_SIGNUP": []
+  },
+  "screens": [
+    {
+      "id": "DEAL_FILTER",
+      "title": "Radar Leilões & PNCP",
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextHeading",
+            "text": "Qual radar de arbitragem deseja consultar?"
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "radar_feed",
+            "label": "Feeds Oficiais Brasil",
+            "required": true,
+            "data-source": [
+              { "id": "PNCP", "title": "PNCP — Dispensas Eletrônicas Art. 75 (>25% margem)" },
+              { "id": "CAIXA", "title": "Imóveis Caixa Retomados (>40% desconto)" },
+              { "id": "RECEITA", "title": "Receita Federal e-CAC — Lotes Eletrônicos (>55% OFF)" },
+              { "id": "VEICULOS", "title": "Veículos Judiciais 2ª Praça (<50% FIPE)" },
+              { "id": "CREDITO", "title": "Precatórios TRF & Maquinário Industrial" }
+            ]
+          },
+          {
+            "type": "Dropdown",
+            "name": "ticket_range",
+            "label": "Faixa de capital disponível",
+            "required": true,
+            "data-source": [
+              { "id": "ate_50k", "title": "Até R$ 50.000 (Dispensas ME/EPP)" },
+              { "id": "50k_250k", "title": "R$ 50.000 a R$ 250.000 (Veículos, Caixa, RFB)" },
+              { "id": "acima_250k", "title": "Acima de R$ 250.000 (Galpões, TI, Precatórios)" }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Ver Dossiê de Oportunidades",
+            "on-click-action": {
+              "name": "data_exchange",
+              "payload": {
+                "action": "filter_deals",
+                "radar_feed": "${form.radar_feed}",
+                "ticket_range": "${form.ticket_range}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DEAL_DOSSIER",
+      "title": "Dossiê Executivo",
+      "data": {
+        "deal_id": { "type": "string", "__example__": "CX-RJ-2026-7811" },
+        "objeto": { "type": "string", "__example__": "Apto 2Q 68m² Freguesia/RJ — 46% desconto CEF" },
+        "lucro_liquido": { "type": "string", "__example__": "R$ 159.300 (Margem 37,9% • Score 92/100)" },
+        "link_oficial": { "type": "string", "__example__": "https://venda-imoveis.caixa.gov.br/..." }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextSubheading", "text": "${data.deal_id} — ${data.objeto}" },
+          { "type": "TextBody", "text": "Lucro Líquido Estimado: ${data.lucro_liquido}" },
+          { "type": "TextCaption", "text": "Fonte oficial: ${data.link_oficial}" },
+          {
+            "type": "Footer",
+            "label": "Ativar Alertas 07h00 VIP",
+            "on-click-action": {
+              "name": "navigate",
+              "next": { "type": "screen", "name": "VIP_ALERT_SIGNUP" },
+              "payload": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "VIP_ALERT_SIGNUP",
+      "title": "Alertas 07h00 VIP",
+      "terminal": true,
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          { "type": "TextHeading", "text": "Receba os lotes de hoje às 07h00 BRT" },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "vip_plan",
+            "label": "Selecione seu plano VIP",
+            "required": true,
+            "data-source": [
+              { "id": "essencial_49", "title": "Essencial PNCP + Caixa — R$ 49/mês" },
+              { "id": "all_access_97", "title": "All-Access 10 Feeds + Precatórios — R$ 97/mês" },
+              { "id": "pix_direto", "title": "Pix Direto — souza@usa.com" }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Receber Checkout no WhatsApp",
+            "on-click-action": {
+              "name": "complete",
+              "payload": { "vip_plan": "${form.vip_plan}" }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "manifestVersion": "2.0",
+  "appId": "com.ricardovieira.fiscalzap.nfepocket",
+  "slug": "nfe-pocket",
+  "name": "FiscalZap — NFe Pocket",
+  "shortName": "NFe Pocket",
+  "version": "1.0.0",
+  "description": "Consulte NF-e/NFC-e em 1 clique com validador Mod-11, Resumo IA (-90,7% tokens), DANFE Visual e download de XML oficial direto no PhizChat.",
+  "category": "FINANCE_BUSINESS",
+  "entryPage": "index.html",
+  "supportedPlatforms": ["phizchat", "telegram", "whatsapp", "web"],
+  "ui": {
+    "theme": "dark",
+    "backgroundColor": "#070b14",
+    "navigationBarBackgroundColor": "#070b14",
+    "navigationBarTextStyle": "white",
+    "orientation": "portrait"
+  },
+  "permissions": [
+    "pz.scanCode",
+    "pz.requestPayment",
+    "pz.shareAppMessage",
+    "pz.getStorage",
+    "pz.setStorage",
+    "pz.vibrateShort",
+    "pz.openUrl"
+  ],
+  "network": {
+    "requestDomains": [
+      "https://sefaz-ai-nfe-api.onrender.com",
+      "https://api.stripe.com"
+    ],
+    "externalRedirectDomains": [
+      "https://buy.stripe.com"
+    ]
+  },
+  "monetization": {
+    "provider": "PhizPay",
+    "currency": "BRL",
+    "freeQuotaMonthly": 5,
+    "plans": [
+      {
+        "sku": "NFE_POCKET_STARTER_BRL",
+        "title": "Starter Contábil (300 consultas/mês)",
+        "price": 39.0,
+        "interval": "monthly"
+      },
+      {
+        "sku": "NFE_POCKET_PRO_BRL",
+        "title": "Pro Empresas & API (Ilimitado)",
+        "price": 129.0,
+        "interval": "monthly"
+      }
+    ]
+  },
+  "developer": {
+    "name": "Ricardo Vieira Forge Cloud",
+    "email": "souza@usa.com",
+    "pixKey": "souza@usa.com"
+  }
+}
