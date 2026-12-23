@@ -1,17 +1,13 @@
-name: Render Keep-Alive Ping
-
+name: Keep-Alive Render Super-App Mini-Apps
 on:
   schedule:
-    - cron: "*/14 * * * *"
+    - cron: '*/14 * * * *'
   workflow_dispatch:
-
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping /health endpoint
-        env:
-          TARGET_URL: ${{ vars.RENDER_SERVICE_URL || 'https://superapp-miniapps-factory.onrender.com' }}
+      - name: Ping /health on Render Production
         run: |
-          echo "Pinging ${TARGET_URL}/health"
-          curl -fsS --max-time 20 "${TARGET_URL}/health" || echo "Warm-up ping completed with non-200 (service may be waking up)"
+          curl -fsS --max-time 30 https://superapp-miniapps-factory.onrender.com/health
+          echo ""
