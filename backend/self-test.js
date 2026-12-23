@@ -210,7 +210,7 @@ async function run() {
     assert.ok(shareRes.shareUrl.includes('ref=REF_PZ'));
   });
 
-  await test('Detects WhatsApp/Web fallback, routes Live Stripe + Pix (souza@usa.com), Sandbox Ad & 5-app Cross-Sell Bar', async () => {
+  await test('Detects WhatsApp/Web fallback, routes Multi-Gateway (Asaas/MP/Polar/Lemon) + Instant Pix EMV (souza@usa.com), Sandbox Ad & 5-app Cross-Sell Bar', async () => {
     const localMap = new Map();
     const mockWebWin = {
       location: { search: '?wa_id=5521999999999', href: 'https://superapp.test/miniapps/nfe-scanner/index.html' },
@@ -222,22 +222,35 @@ async function run() {
       open: () => null
     };
 
-    const bridge = PlatformBridge.createBridge({ env: mockWebWin, sandboxAdDelayMs: 5 });
+    const bridge = PlatformBridge.createBridge({
+      env: mockWebWin,
+      sandboxAdDelayMs: 5,
+      gatewayLinks: {
+        asaas: { starter: 'https://www.asaas.com/c/starter39' },
+        polar: { scale: 'https://buy.polar.sh/scale59' }
+      }
+    });
     const info = bridge.detect();
     assert.equal(info.platform, 'whatsapp_web');
     assert.equal(info.userId, '5521999999999');
     assert.equal(info.isNative, false);
+    assert.equal(info.capabilities.multiGateway, true);
 
     const payStarter = await bridge.pay({ appId: 'nfe-scanner', sku: 'starter', amountBrl: 39, autoOpen: false });
-    assert.equal(payStarter.provider, 'stripe_and_pix');
-    assert.equal(payStarter.baseStripeUrl, 'https://buy.stripe.com/8x214pgMF3lU3tWcEr9MY00');
+    assert.equal(payStarter.provider, 'multi_gateway_pix');
+    assert.equal(payStarter.gateway, 'asaas');
+    assert.equal(payStarter.baseCheckoutUrl, 'https://www.asaas.com/c/starter39');
     assert.equal(payStarter.pixKey, 'souza@usa.com');
+    assert.equal(phizpayStripe.verifyPixEmvCrc(payStarter.pix.emvPayload), true);
 
     const payPro = await bridge.pay({ appId: 'nfe-scanner', sku: 'pro', amountBrl: 129, autoOpen: false });
-    assert.equal(payPro.baseStripeUrl, 'https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01');
+    assert.equal(payPro.gateway, 'pix_direct');
+    assert.ok(payPro.baseCheckoutUrl.includes('sefaz-ai-nfe-api.onrender.com/dashboard.html?plan=pro#billing'));
+    assert.ok(!payPro.checkoutUrl.includes('buy.stripe.com'));
 
-    const payScale = await bridge.pay({ appId: 'nfe-scanner', sku: 'scale', amountBrl: 299, autoOpen: false });
-    assert.equal(payScale.baseStripeUrl, 'https://buy.stripe.com/fZuaEZ7c55u28Og33R9MY02');
+    const payScaleUsd = await bridge.pay({ appId: 'nfe-scanner', sku: 'scale', amountUsd: 59, currency: 'usd', autoOpen: false });
+    assert.equal(payScaleUsd.gateway, 'polar');
+    assert.equal(payScaleUsd.baseCheckoutUrl, 'https://buy.polar.sh/scale59');
 
     let sandboxRewarded = false;
     const adRes = await bridge.showRewardedAd({
@@ -427,17 +440,52 @@ async function run() {
   });
 
   // -------------------------------------------------------------------------
-  // 4. Stripe Live Links, Pix EMV BR Code & PhizPay
+  // 4. Multi-Gateway Routing (Asaas/MP/Polar/Lemon), Pix EMV BR Code & PhizPay
   // -------------------------------------------------------------------------
-  console.log('\n[Suite 4] Stripe Payment Links, Pix EMV (CRC16) & PhizPay Signing');
+  console.log('\n[Suite 4] Multi-Gateway Billing (Asaas/MP/Polar/Lemon), Pix EMV (CRC16) & PhizPay Signing');
 
-  await test('Resolves Live Stripe links, generates valid CRC16 Pix EMV (souza@usa.com), signs & verifies PhizPay webhooks', async () => {
-    assert.equal(phizpayStripe.STRIPE_PLANS.starter.amountBrl, 39);
-    assert.equal(phizpayStripe.STRIPE_PLANS.starter.stripePaymentLink, 'https://buy.stripe.com/8x214pgMF3lU3tWcEr9MY00');
-    assert.equal(phizpayStripe.STRIPE_PLANS.pro.amountBrl, 129);
-    assert.equal(phizpayStripe.STRIPE_PLANS.pro.stripePaymentLink, 'https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01');
-    assert.equal(phizpayStripe.STRIPE_PLANS.scale.amountBrl, 299);
-    assert.equal(phizpayStripe.STRIPE_PLANS.scale.stripePaymentLink, 'https://buy.stripe.com/fZuaEZ7c55u28Og33R9MY02');
+  await test('Resolves Multi-Gateway links without suspended Stripe URLs, generates valid CRC16 Pix EMV (souza@usa.com), signs & verifies PhizPay webhooks', async () => {
+    assert.equal(phizpayStripe.PLANS.starter.amountBrl, 39);
+    assert.equal(phizpayStripe.PLANS.pro.amountBrl, 129);
+    assert.equal(phizpayStripe.PLANS.scale.amountBrl, 299);
+    assert.ok(!phizpayStripe.PLANS.starter.checkoutFallbackUrl.includes('buy.stripe.com'));
+    assert.ok(!phizpayStripe.PLANS.pro.checkoutFallbackUrl.includes('buy.stripe.com'));
+    assert.ok(!phizpayStripe.PLANS.scale.checkoutFallbackUrl.includes('buy.stripe.com'));
+
+    // Multi-gateway env priority check: Asaas > Mercado Pago > Polar > Lemon Squeezy > Pix Direct
+    const asaasRoute = phizpayStripe.buildMultiGatewayCheckoutUrl({
+      sku: 'pro',
+      env: { ASAAS_LINK_PRO: 'https://www.asaas.com/c/pro129', MP_LINK_PRO: 'https://mpago.la/pro129' }
+    });
+    assert.equal(asaasRoute.gateway, 'asaas');
+    assert.ok(asaasRoute.checkoutUrl.startsWith('https://www.asaas.com/c/pro129'));
+
+    const mpRoute = phizpayStripe.buildMultiGatewayCheckoutUrl({
+      sku: 'pro',
+      env: { MP_LINK_PRO: 'https://mpago.la/pro129' }
+    });
+    assert.equal(mpRoute.gateway, 'mercadopago');
+    assert.ok(mpRoute.checkoutUrl.startsWith('https://mpago.la/pro129'));
+
+    const polarRoute = phizpayStripe.buildMultiGatewayCheckoutUrl({
+      sku: 'pro',
+      currency: 'usd',
+      env: { POLAR_LINK_PRO: 'https://buy.polar.sh/pro2490', ASAAS_LINK_PRO: 'https://www.asaas.com/c/pro129' }
+    });
+    assert.equal(polarRoute.gateway, 'polar');
+    assert.ok(polarRoute.checkoutUrl.startsWith('https://buy.polar.sh/pro2490'));
+
+    const lsRoute = phizpayStripe.buildMultiGatewayCheckoutUrl({
+      sku: 'scale',
+      currency: 'usd',
+      env: { LS_LINK_SCALE: 'https://ricardovieira.lemonsqueezy.com/buy/scale59' }
+    });
+    assert.equal(lsRoute.gateway, 'lemonsqueezy');
+    assert.ok(lsRoute.checkoutUrl.startsWith('https://ricardovieira.lemonsqueezy.com/buy/scale59'));
+
+    const pixFallbackRoute = phizpayStripe.buildMultiGatewayCheckoutUrl({ sku: 'starter', env: {} });
+    assert.equal(pixFallbackRoute.gateway, 'pix_direct');
+    assert.ok(pixFallbackRoute.checkoutUrl.includes('sefaz-ai-nfe-api.onrender.com/dashboard.html'));
 
     const pix = phizpayStripe.buildPixEmvPayload({ amountBrl: 129, txid: 'TESTTX01', description: 'Pro Plan' });
     assert.equal(pix.pixKey, 'souza@usa.com');
@@ -621,7 +669,9 @@ async function run() {
       });
       assert.equal(chkResp.status, 200);
       const chkJson = await chkResp.json();
-      assert.ok(chkJson.stripeCheckoutUrl.startsWith('https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01'));
+      assert.ok(chkJson.checkoutUrl.includes('sefaz-ai-nfe-api.onrender.com/dashboard.html'));
+      assert.ok(!chkJson.checkoutUrl.includes('buy.stripe.com'));
+      assert.equal(chkJson.activeGateway, 'pix_direct');
       assert.equal(phizpayStripe.verifyPixEmvCrc(chkJson.pix.emvPayload), true);
       assert.equal(chkJson.phizPay.signType, 'HMAC-SHA256');
 

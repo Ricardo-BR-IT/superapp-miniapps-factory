@@ -4,7 +4,7 @@
  *   - Telegram Mini Apps (WebApp, Stars XTR, CloudStorage, AdsGram)
  *   - Discord Activities (DiscordSDK / iframe frame_id & instance_id, Entitlements)
  *   - PhizChat PhizClip (window.pz, PhizPay, pz Storage & Share)
- *   - WhatsApp Flows / Mobile & Desktop Web (Live Stripe Payment Links & Pix)
+ *   - WhatsApp Flows / Mobile & Desktop Web (Multi-Gateway: Asaas / Mercado Pago BRL, Polar.sh / Lemon Squeezy USD & Instant Pix EMV)
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -17,34 +17,65 @@
 })(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
-  var LIVE_STRIPE_LINKS = {
+  var MULTI_GATEWAY_CHECKOUT_BASE = 'https://sefaz-ai-nfe-api.onrender.com/dashboard.html';
+
+  var BILLING_PLANS = {
     starter: {
       sku: 'starter',
       title: 'Starter Mensal',
       amountBrl: 39,
-      amountUsd: 9.99,
+      amountUsd: 7.9,
       starsPrice: 250,
-      url: 'https://buy.stripe.com/8x214pgMF3lU3tWcEr9MY00'
+      url: MULTI_GATEWAY_CHECKOUT_BASE + '?plan=starter#billing'
     },
     pro: {
       sku: 'pro',
       title: 'Pro Mensal',
       amountBrl: 129,
-      amountUsd: 24.99,
+      amountUsd: 24.9,
       starsPrice: 750,
-      url: 'https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01'
+      url: MULTI_GATEWAY_CHECKOUT_BASE + '?plan=pro#billing'
     },
     scale: {
       sku: 'scale',
       title: 'Scale / Agência Mensal',
       amountBrl: 299,
-      amountUsd: 59.99,
+      amountUsd: 59.0,
       starsPrice: 1750,
-      url: 'https://buy.stripe.com/fZuaEZ7c55u28Og33R9MY02'
+      url: MULTI_GATEWAY_CHECKOUT_BASE + '?plan=scale#billing'
     }
   };
 
   var DEFAULT_PIX_KEY = 'souza@usa.com';
+
+  function emvField(tag, val) {
+    var s = String(val);
+    return tag + String(s.length).padStart(2, '0') + s;
+  }
+
+  function crc16Ccitt(str) {
+    var crc = 0xffff;
+    for (var i = 0; i < str.length; i++) {
+      crc ^= (str.charCodeAt(i) & 0xff) << 8;
+      for (var b = 0; b < 8; b++) {
+        crc = (crc & 0x8000) !== 0 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+      }
+    }
+    return crc.toString(16).toUpperCase().padStart(4, '0');
+  }
+
+  function buildInstantPixEmv(pixKey, amountBrl, label) {
+    var key = String(pixKey || DEFAULT_PIX_KEY).trim();
+    var cleanDesc = String(label || 'SUPERAPP').replace(/[^A-Za-z0-9 \-_.@]/g, '').slice(0, 32).toUpperCase();
+    var mai = emvField('00', 'br.gov.bcb.pix') + emvField('01', key) + (cleanDesc ? emvField('02', cleanDesc) : '');
+    var txid = ('SUP' + Date.now().toString(36).toUpperCase()).replace(/[^A-Za-z0-9]/g, '').slice(0, 25);
+    var p = emvField('00', '01') + emvField('26', mai) + emvField('52', '0000') + emvField('53', '986');
+    var num = Number(amountBrl);
+    if (!isNaN(num) && num > 0) p += emvField('54', num.toFixed(2));
+    p += emvField('58', 'BR') + emvField('59', 'RICARDO VIEIRA FORGE') + emvField('60', 'SAQUAREMA') + emvField('62', emvField('05', txid)) + '6304';
+    var crc = crc16Ccitt(p);
+    return { pixKey: key, amountBrl: num > 0 ? Number(num.toFixed(2)) : null, txid: txid, crc: crc, emvPayload: p + crc };
+  }
 
   var DEFAULT_FLEET_APPS = [
     {
@@ -122,25 +153,43 @@
     return out;
   }
 
-  function resolveStripeLink(opts) {
-    if (opts && opts.stripeLink) return opts.stripeLink;
+  function resolvePlanSpec(opts) {
     var skuKey = String((opts && opts.sku) || '').toLowerCase();
     if (skuKey.indexOf('scale') !== -1 || skuKey.indexOf('enterprise') !== -1) {
-      return LIVE_STRIPE_LINKS.scale.url;
+      return BILLING_PLANS.scale;
     }
     if (skuKey.indexOf('pro') !== -1) {
-      return LIVE_STRIPE_LINKS.pro.url;
+      return BILLING_PLANS.pro;
     }
     if (skuKey.indexOf('starter') !== -1 || skuKey.indexOf('basic') !== -1) {
-      return LIVE_STRIPE_LINKS.starter.url;
+      return BILLING_PLANS.starter;
     }
     var amountBrl = Number(opts && opts.amountBrl);
     if (!isNaN(amountBrl) && amountBrl > 0) {
-      if (amountBrl >= 200) return LIVE_STRIPE_LINKS.scale.url;
-      if (amountBrl >= 80) return LIVE_STRIPE_LINKS.pro.url;
-      return LIVE_STRIPE_LINKS.starter.url;
+      if (amountBrl >= 200) return BILLING_PLANS.scale;
+      if (amountBrl >= 80) return BILLING_PLANS.pro;
+      return BILLING_PLANS.starter;
     }
-    return LIVE_STRIPE_LINKS.pro.url;
+    return BILLING_PLANS.pro;
+  }
+
+  function resolveCheckoutLink(opts, gatewayLinks) {
+    var plan = resolvePlanSpec(opts);
+    if (opts && opts.checkoutUrl) return { gateway: opts.gateway || 'custom', url: opts.checkoutUrl, plan: plan };
+    var links = gatewayLinks || {};
+    var priority = (opts && opts.currency === 'usd')
+      ? ['polar', 'lemonsqueezy', 'asaas', 'mercadopago']
+      : ['asaas', 'mercadopago', 'polar', 'lemonsqueezy'];
+    if (opts && opts.gateway && opts.gateway !== 'auto') {
+      priority = [String(opts.gateway).toLowerCase()];
+    }
+    for (var i = 0; i < priority.length; i++) {
+      var gw = priority[i];
+      if (links[gw] && links[gw][plan.sku]) {
+        return { gateway: gw, url: links[gw][plan.sku], plan: plan };
+      }
+    }
+    return { gateway: 'pix_direct', url: plan.url, plan: plan };
   }
 
   function escapeHtml(str) {
@@ -164,6 +213,7 @@
         env: null,
         backendBaseUrl: '',
         pixKey: DEFAULT_PIX_KEY,
+        gatewayLinks: {},
         fleetApps: DEFAULT_FLEET_APPS.slice(),
         sandboxAdDelayMs: 50
       },
@@ -210,7 +260,7 @@
             cloudStorage: Boolean(tg.CloudStorage),
             inlineShare: typeof tg.switchInlineQuery === 'function' || typeof tg.openTelegramLink === 'function',
             haptics: Boolean(tg.HapticFeedback),
-            stripe: true,
+            multiGateway: true,
             pix: true
           }
         };
@@ -239,7 +289,7 @@
             ),
             inviteShare: true,
             localStorage: Boolean(win.localStorage),
-            stripe: true,
+            multiGateway: true,
             pix: false
           }
         };
@@ -294,7 +344,7 @@
             canIUse: typeof pz.canIUse === 'function',
             onAppShow: typeof pz.onAppShow === 'function',
             pix: true,
-            stripe: true
+            multiGateway: true
           }
         };
       }
@@ -314,7 +364,11 @@
         theme: prefersDark ? 'dark' : 'light',
         isNative: false,
         capabilities: {
-          stripe: true,
+          multiGateway: true,
+          asaas: true,
+          mercadopago: true,
+          polar: true,
+          lemonsqueezy: true,
           pix: true,
           whatsappShare: true,
           webShare: Boolean(win.navigator && typeof win.navigator.share === 'function'),
@@ -505,15 +559,44 @@
             orderId: orderPayload.orderId,
             status: payOutcome.status,
             pixFallbackKey: cfg.pixKey,
-            stripeFallbackUrl: resolveStripeLink(opts),
+            checkoutFallbackUrl: resolveCheckoutLink(opts, cfg.gatewayLinks).url,
             result: payOutcome.raw || null
           };
         }
       }
 
-      // Route 4: Live Stripe Payment Link + Pix Fallback (WhatsApp / Web / Fallback)
-      var stripeUrl = resolveStripeLink(opts);
-      var trackedUrl = appendQueryParam(stripeUrl, 'client_reference_id', ctx.userId + ':' + opts.appId + ':' + opts.sku);
+      // Route 4: Multi-Gateway Resilient Checkout (Asaas / Mercado Pago BRL · Polar.sh / Lemon Squeezy USD · Instant Pix EMV)
+      var resolvedCheckout = resolveCheckoutLink(opts, cfg.gatewayLinks);
+      var activeGateway = resolvedCheckout.gateway;
+      var checkoutUrl = resolvedCheckout.url;
+      var pixObj = buildInstantPixEmv(cfg.pixKey, opts.amountBrl || resolvedCheckout.plan.amountBrl, opts.appId + ' ' + resolvedCheckout.plan.sku);
+
+      if (fetchFn && backendBase) {
+        try {
+          var webChk = await fetchFn(backendBase + '/api/v1/payments/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              platform: ctx.platform,
+              appId: opts.appId,
+              sku: resolvedCheckout.plan.sku,
+              title: opts.title,
+              amountBrl: opts.amountBrl,
+              gateway: opts.gateway || 'auto',
+              currency: opts.currency || 'brl',
+              userId: ctx.userId
+            })
+          });
+          if (webChk && webChk.ok) {
+            var webData = await webChk.json();
+            if (webData.activeGateway) activeGateway = webData.activeGateway;
+            if (webData.checkoutUrl) checkoutUrl = webData.checkoutUrl;
+            if (webData.pix && webData.pix.emvPayload) pixObj = webData.pix;
+          }
+        } catch (_) {}
+      }
+
+      var trackedUrl = appendQueryParam(checkoutUrl, 'client_reference_id', ctx.userId + ':' + opts.appId + ':' + resolvedCheckout.plan.sku);
       if (opts.autoOpen && win && typeof win.open === 'function') {
         try {
           win.open(trackedUrl, '_blank', 'noopener,noreferrer');
@@ -523,14 +606,17 @@
       return {
         ok: true,
         platform: ctx.platform,
-        provider: 'stripe_and_pix',
-        currency: 'BRL',
+        provider: 'multi_gateway_pix',
+        gateway: activeGateway,
+        currency: opts.currency === 'usd' ? 'USD' : 'BRL',
         amountBrl: opts.amountBrl,
         amountUsd: opts.amountUsd,
-        stripeUrl: trackedUrl,
-        baseStripeUrl: stripeUrl,
+        checkoutUrl: trackedUrl,
+        baseCheckoutUrl: checkoutUrl,
         pixKey: cfg.pixKey,
-        status: 'redirect_ready'
+        pix: pixObj,
+        supportedGateways: ['asaas', 'mercadopago', 'polar', 'lemonsqueezy', 'phizpay', 'pix_direct'],
+        status: 'checkout_ready'
       };
     }
 
@@ -840,12 +926,13 @@
     }
 
     return {
-      version: '1.0.0',
-      LIVE_STRIPE_LINKS: LIVE_STRIPE_LINKS,
+      version: '2.0.0',
+      BILLING_PLANS: BILLING_PLANS,
       DEFAULT_PIX_KEY: DEFAULT_PIX_KEY,
       FLEET_APPS: cfg.fleetApps,
       detect: detect,
       pay: pay,
+      buildInstantPixEmv: buildInstantPixEmv,
       showRewardedAd: showRewardedAd,
       shareToChat: shareToChat,
       storage: storage,

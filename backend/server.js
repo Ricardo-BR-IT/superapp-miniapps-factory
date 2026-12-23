@@ -303,12 +303,13 @@ function createAppServer(options = {}) {
         return sendJson(res, result.statusCode, result.body);
       }
 
-      // 7. Unified Payments (Stripe Payment Links, Pix EMV, PhizPay)
+      // 7. Unified Multi-Gateway Payments (Asaas, Mercado Pago, Polar.sh, Lemon Squeezy, Pix EMV, PhizPay)
       if (req.method === 'GET' && pathname === '/api/v1/payments/catalog') {
         return sendJson(res, 200, {
           ok: true,
           pixKey: phizpayStripe.DEFAULT_PIX_KEY,
-          stripePlans: Object.values(phizpayStripe.STRIPE_PLANS),
+          gateways: phizpayStripe.getActiveGateways(),
+          plans: Object.values(phizpayStripe.PLANS),
           discordSkus: Object.values(discordEntitlements.SKU_CATALOG)
         });
       }

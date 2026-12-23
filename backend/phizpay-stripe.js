@@ -1,8 +1,12 @@
 'use strict';
 
 /**
- * Unified Payments Module:
- * - Live Stripe Payment Links Catalog (Starter R$39, Pro R$129, Scale R$299)
+ * Unified Multi-Gateway Resilient Payments Module (Zero external npm dependencies):
+ * - Brazil BRL: Asaas (Pix/Boleto/Card recurring) + Mercado Pago + PhizPay + Instant BACEN Pix EMV (souza@usa.com)
+ * - Global USD Merchant of Record (-> Wise USD): Polar.sh + Lemon Squeezy
+ * - Direct checkout URL overrides via env vars (ASAAS_LINK_*, MP_LINK_*, POLAR_LINK_*, LS_LINK_*)
+ * - Live Render Multi-Gateway Checkout Portal fallback (https://sefaz-ai-nfe-api.onrender.com/dashboard.html)
+ * - Stripe strictly opt-in ONLY when process.env.STRIPE_LIVE_ENABLED === 'true'
  * - BACEN Pix EMV (BR Code) Payload Builder + CRC16-CCITT (souza@usa.com)
  * - PhizPay Order-Signing & Webhook Verification Handler (HMAC-SHA256)
  */
@@ -12,62 +16,191 @@ const crypto = require('node:crypto');
 const DEFAULT_PIX_KEY = process.env.PIX_KEY || 'souza@usa.com';
 const DEFAULT_MERCHANT_NAME = process.env.PIX_MERCHANT_NAME || 'RICARDO VIEIRA FORGE';
 const DEFAULT_MERCHANT_CITY = process.env.PIX_MERCHANT_CITY || 'SAQUAREMA';
+const RENDER_CHECKOUT_BASE = (
+  process.env.MULTI_GATEWAY_CHECKOUT_URL || 'https://sefaz-ai-nfe-api.onrender.com/dashboard.html'
+).replace(/#.*$/, '');
 
-const STRIPE_PLANS = Object.freeze({
+const GATEWAY_PRIORITY_BRL = Object.freeze(['asaas', 'mercadopago', 'polar', 'lemonsqueezy', 'pix_direct']);
+const GATEWAY_PRIORITY_USD = Object.freeze(['polar', 'lemonsqueezy', 'asaas', 'mercadopago', 'pix_direct']);
+
+const DIRECT_LINK_ENV_MAP = Object.freeze({
+  asaas: { starter: 'ASAAS_LINK_STARTER', pro: 'ASAAS_LINK_PRO', scale: 'ASAAS_LINK_SCALE' },
+  mercadopago: { starter: 'MP_LINK_STARTER', pro: 'MP_LINK_PRO', scale: 'MP_LINK_SCALE' },
+  polar: { starter: 'POLAR_LINK_STARTER', pro: 'POLAR_LINK_PRO', scale: 'POLAR_LINK_SCALE' },
+  lemonsqueezy: { starter: 'LS_LINK_STARTER', pro: 'LS_LINK_PRO', scale: 'LS_LINK_SCALE' },
+  stripe: { starter: 'STRIPE_STARTER_LINK', pro: 'STRIPE_PRO_LINK', scale: 'STRIPE_SCALE_LINK' }
+});
+
+const PLANS = Object.freeze({
   starter: {
     sku: 'starter',
     name: 'Starter',
     amountBrl: 39,
-    amountUsd: 9.99,
+    amountUsd: 7.9,
     starsPrice: 250,
-    stripePaymentLink: process.env.STRIPE_STARTER_LINK || 'https://buy.stripe.com/8x214pgMF3lU3tWcEr9MY00'
+    checkoutFallbackUrl: `${RENDER_CHECKOUT_BASE}?plan=starter#billing`
   },
   pro: {
     sku: 'pro',
     name: 'Pro',
     amountBrl: 129,
-    amountUsd: 24.99,
+    amountUsd: 24.9,
     starsPrice: 750,
-    stripePaymentLink: process.env.STRIPE_PRO_LINK || 'https://buy.stripe.com/00w6oJdAt1dM9Skawj9MY01'
+    checkoutFallbackUrl: `${RENDER_CHECKOUT_BASE}?plan=pro#billing`
   },
   scale: {
     sku: 'scale',
     name: 'Scale',
     amountBrl: 299,
-    amountUsd: 59.99,
+    amountUsd: 59.0,
     starsPrice: 1750,
-    stripePaymentLink: process.env.STRIPE_SCALE_LINK || 'https://buy.stripe.com/fZuaEZ7c55u28Og33R9MY02'
+    checkoutFallbackUrl: `${RENDER_CHECKOUT_BASE}?plan=scale#billing`
   }
 });
 
+// Backward-compatible alias without suspended buy.stripe.com defaults
+const STRIPE_PLANS = PLANS;
+
 function resolvePlan({ sku, plan, amountBrl } = {}) {
   const key = String(plan || sku || '').toLowerCase();
-  if (key.includes('scale') || key.includes('enterprise')) return STRIPE_PLANS.scale;
-  if (key.includes('pro')) return STRIPE_PLANS.pro;
-  if (key.includes('starter') || key.includes('basic')) return STRIPE_PLANS.starter;
+  if (key.includes('scale') || key.includes('enterprise')) return PLANS.scale;
+  if (key.includes('pro')) return PLANS.pro;
+  if (key.includes('starter') || key.includes('basic')) return PLANS.starter;
 
   const brl = Number(amountBrl);
   if (!Number.isNaN(brl) && brl > 0) {
-    if (brl >= 200) return STRIPE_PLANS.scale;
-    if (brl >= 80) return STRIPE_PLANS.pro;
-    return STRIPE_PLANS.starter;
+    if (brl >= 200) return PLANS.scale;
+    if (brl >= 80) return PLANS.pro;
+    return PLANS.starter;
   }
-  return STRIPE_PLANS.pro;
+  return PLANS.pro;
 }
 
-function buildStripeCheckoutUrl({ sku, plan, amountBrl, userId, appId, email } = {}) {
+function getDirectGatewayLink(provider, sku, env = process.env) {
+  const p = String(provider || '').toLowerCase();
+  if (p === 'stripe' && String(env.STRIPE_LIVE_ENABLED || '').toLowerCase() !== 'true') {
+    return null;
+  }
+  const map = DIRECT_LINK_ENV_MAP[p];
+  if (!map) return null;
+  const envKey = map[String(sku || 'pro').toLowerCase()];
+  if (!envKey) return null;
+  const val = env[envKey];
+  return val && String(val).trim() ? String(val).trim() : null;
+}
+
+function getActiveGateways(env = process.env) {
+  const skus = ['starter', 'pro', 'scale'];
+  const hasAnyLink = (p) => skus.some((s) => Boolean(getDirectGatewayLink(p, s, env)));
+
+  const gateways = {
+    asaas: {
+      id: 'asaas',
+      label: 'Asaas BRL (Pix, Boleto, Cartão Recorrente)',
+      currencies: ['BRL'],
+      active: Boolean(env.ASAAS_API_KEY || hasAnyLink('asaas'))
+    },
+    mercadopago: {
+      id: 'mercadopago',
+      label: 'Mercado Pago BRL (Pix & Cartão)',
+      currencies: ['BRL'],
+      active: Boolean(env.MP_ACCESS_TOKEN || hasAnyLink('mercadopago'))
+    },
+    polar: {
+      id: 'polar',
+      label: 'Polar.sh USD (Merchant of Record → Wise)',
+      currencies: ['USD'],
+      active: Boolean(env.POLAR_ACCESS_TOKEN || hasAnyLink('polar'))
+    },
+    lemonsqueezy: {
+      id: 'lemonsqueezy',
+      label: 'Lemon Squeezy USD (Merchant of Record → Wise)',
+      currencies: ['USD'],
+      active: Boolean((env.LEMONSQUEEZY_API_KEY && env.LEMONSQUEEZY_STORE_ID) || hasAnyLink('lemonsqueezy'))
+    },
+    phizpay: {
+      id: 'phizpay',
+      label: 'PhizPay Native (PhizChat PhizClip BRL)',
+      currencies: ['BRL'],
+      active: true
+    },
+    pix_direct: {
+      id: 'pix_direct',
+      label: 'Pix Instantâneo BACEN EMV (CRC16 · souza@usa.com)',
+      currencies: ['BRL'],
+      active: true,
+      pixKey: env.PIX_KEY || DEFAULT_PIX_KEY
+    },
+    stripe: {
+      id: 'stripe',
+      label: 'Stripe (Opt-in only via STRIPE_LIVE_ENABLED=true)',
+      currencies: ['BRL', 'USD'],
+      optInOnly: true,
+      active: String(env.STRIPE_LIVE_ENABLED || '').toLowerCase() === 'true' && hasAnyLink('stripe')
+    }
+  };
+
+  const activeOrder = GATEWAY_PRIORITY_BRL.filter((id) => gateways[id].active);
+  return {
+    defaultGateway: activeOrder[0] || 'pix_direct',
+    activeGateways: [...activeOrder, 'phizpay'],
+    pixKey: env.PIX_KEY || DEFAULT_PIX_KEY,
+    gateways
+  };
+}
+
+/**
+ * Resolve the best Multi-Gateway checkout URL (Asaas -> Mercado Pago -> Polar.sh -> Lemon Squeezy -> Render Multi-Gateway Portal + Instant Pix).
+ */
+function buildMultiGatewayCheckoutUrl({ sku, plan, amountBrl, gateway = 'auto', currency = 'brl', userId, appId, email, env = process.env } = {}) {
   const resolved = resolvePlan({ sku, plan, amountBrl });
-  const url = new URL(resolved.stripePaymentLink);
+  const requested = String(gateway || 'auto').toLowerCase();
+  const isUsd = String(currency || 'brl').toLowerCase() === 'usd';
+  const order = requested !== 'auto'
+    ? [requested]
+    : isUsd
+    ? GATEWAY_PRIORITY_USD
+    : GATEWAY_PRIORITY_BRL;
+
+  let chosenGateway = 'pix_direct';
+  let baseUrl = resolved.checkoutFallbackUrl;
+
+  for (const candidate of order) {
+    if (candidate === 'pix_direct' || candidate === 'pix') {
+      chosenGateway = 'pix_direct';
+      baseUrl = resolved.checkoutFallbackUrl;
+      break;
+    }
+    const link = getDirectGatewayLink(candidate, resolved.sku, env);
+    if (link) {
+      chosenGateway = candidate;
+      baseUrl = link;
+      break;
+    }
+  }
+
+  const url = new URL(baseUrl);
+  url.searchParams.set('plan', resolved.sku);
+  if (chosenGateway !== 'pix_direct') {
+    url.searchParams.set('gateway', chosenGateway);
+  }
   if (userId || appId) {
     url.searchParams.set('client_reference_id', `${userId || 'guest'}_${appId || 'superapp'}_${resolved.sku}`);
   }
   if (email) {
-    url.searchParams.set('prefilled_email', String(email));
+    url.searchParams.set('email', String(email));
   }
+
   return {
+    gateway: chosenGateway,
     plan: resolved,
     checkoutUrl: url.toString()
   };
+}
+
+// Backward-compatible alias routing through the resilient multi-gateway resolver
+function buildStripeCheckoutUrl(params = {}) {
+  return buildMultiGatewayCheckoutUrl(params);
 }
 
 /**
@@ -297,25 +430,34 @@ function handlePhizPayWebhook(body, headers = {}, options = {}) {
 }
 
 /**
- * Unified checkout helper returning Stripe Payment Link + Pix EMV BR Code + PhizPay order.
+ * Unified Multi-Gateway checkout helper returning active gateway checkout URL
+ * (Asaas / Mercado Pago BRL, Polar.sh / Lemon Squeezy USD, or Render Multi-Gateway Portal)
+ * + valid BACEN Pix EMV BR Code (`souza@usa.com`) + signed PhizPay order.
  */
 function createCheckoutSession(params = {}) {
+  const env = params.env || process.env;
   const platform = String(params.platform || 'whatsapp_web').toLowerCase();
   const plan = resolvePlan(params);
   const amountBrl = Number(params.amountBrl) > 0 ? Number(params.amountBrl) : plan.amountBrl;
-  const stripe = buildStripeCheckoutUrl({
+
+  const gatewayRes = buildMultiGatewayCheckoutUrl({
     sku: plan.sku,
     amountBrl,
+    gateway: params.gateway || 'auto',
+    currency: params.currency || 'brl',
     userId: params.userId,
     appId: params.appId,
-    email: params.email
+    email: params.email,
+    env
   });
+
   const pix = buildPixEmvPayload({
-    pixKey: params.pixKey || DEFAULT_PIX_KEY,
+    pixKey: params.pixKey || env.PIX_KEY || DEFAULT_PIX_KEY,
     amountBrl,
     description: `${params.appId || 'SuperApp'} ${plan.name}`,
     txid: params.txid
   });
+
   const phizPay = createPhizPayOrder({
     appId: params.appId,
     sku: plan.sku,
@@ -325,14 +467,18 @@ function createCheckoutSession(params = {}) {
     secretKey: params.phizSecretKey
   });
 
+  const gatewayStatus = getActiveGateways(env);
+
   return {
     ok: true,
     platform,
+    activeGateway: gatewayRes.gateway,
+    checkoutUrl: gatewayRes.checkoutUrl,
+    gateways: gatewayStatus,
     plan,
     amountBrl,
     amountUsd: plan.amountUsd,
     starsPrice: plan.starsPrice,
-    stripeCheckoutUrl: stripe.checkoutUrl,
     pix,
     phizPay
   };
@@ -340,8 +486,16 @@ function createCheckoutSession(params = {}) {
 
 module.exports = {
   DEFAULT_PIX_KEY,
+  RENDER_CHECKOUT_BASE,
+  PLANS,
   STRIPE_PLANS,
+  GATEWAY_PRIORITY_BRL,
+  GATEWAY_PRIORITY_USD,
+  DIRECT_LINK_ENV_MAP,
   resolvePlan,
+  getDirectGatewayLink,
+  getActiveGateways,
+  buildMultiGatewayCheckoutUrl,
   buildStripeCheckoutUrl,
   computeCrc16Ccitt,
   buildPixEmvPayload,
